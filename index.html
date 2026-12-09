@@ -1,1111 +1,368 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#050b13">
-<title>J.A.R.V.I.S. | Personal Intelligence</title>
-
+<meta name="theme-color" content="#030914">
+<title>J.A.R.V.I.S. — Personal Intelligence</title>
 <style>
 :root{
-  --bg:#050a12;
-  --panel:#0a1421;
-  --panel2:#0d1c2b;
-  --line:rgba(74,190,226,.19);
-  --cyan:#56dfff;
-  --blue:#258bb9;
-  --text:#e5f5ff;
-  --muted:#718da3;
-  --green:#58e6ae;
-  --amber:#e9b65c;
+  color-scheme:dark;--bg:#030914;--panel:#071625;--panel2:#0a2031;
+  --line:rgba(87,207,245,.22);--cyan:#75eaff;--blue:#249cc9;
+  --ice:#d9fbff;--muted:#7796aa;--green:#68f2c0;--gold:#f2c878;
+  --glow:rgba(66,205,255,.34)
 }
 *{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:#e5f7ff}
 body{
-  margin:0;
-  min-height:100vh;
-  min-height:100dvh;
-  color:var(--text);
-  background:
-    radial-gradient(ellipse at 50% 0%,#10283b 0%,transparent 48%),
-    linear-gradient(145deg,#070e18,#03070d 75%);
-  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ background:
+ radial-gradient(ellipse at 50% -10%,#17405a 0,transparent 42%),
+ linear-gradient(rgba(71,191,230,.025) 1px,transparent 1px),
+ linear-gradient(90deg,rgba(71,191,230,.025) 1px,transparent 1px),#030914;
+ background-size:auto,36px 36px,36px 36px,auto;
 }
-button,textarea{font:inherit}
-button{cursor:pointer;color:inherit}
-.app{
-  width:min(1500px,100%);
-  min-height:100vh;
-  min-height:100dvh;
-  margin:auto;
-  padding:env(safe-area-inset-top) 20px env(safe-area-inset-bottom);
-  display:flex;
-  flex-direction:column;
-}
-
-/* HEADER */
-header{
-  height:78px;
-  display:flex;
-  align-items:center;
-  gap:15px;
-  border-bottom:1px solid var(--line);
-}
-.brand-mark{
-  width:43px;height:43px;
-  border:1px solid var(--cyan);
-  border-radius:50%;
-  display:grid;place-items:center;
-  color:var(--cyan);
-  box-shadow:0 0 20px #36bfe755,inset 0 0 15px #36bfe722;
-  font-size:23px;
-}
-.brand h1{
-  margin:0;
-  font-size:19px;
-  letter-spacing:5px;
-  font-weight:500;
-}
-.brand small{
-  display:block;
-  color:var(--muted);
-  font-size:9px;
-  letter-spacing:2px;
-  margin-top:5px;
-}
-.header-right{
-  margin-left:auto;
-  display:flex;
-  align-items:center;
-  gap:10px;
-}
-.connection{
-  font-size:10px;
-  letter-spacing:1.4px;
-  color:var(--muted);
-  text-align:right;
-}
-.indicator{
-  display:inline-block;
-  width:7px;height:7px;
-  border-radius:50%;
-  background:var(--amber);
-  margin-right:7px;
-  box-shadow:0 0 10px currentColor;
-}
-.indicator.online{background:var(--green)}
-.indicator.busy{background:var(--cyan);animation:blink 1s infinite}
-
-/* LAYOUT */
-.dashboard{
-  flex:1;
-  display:grid;
-  grid-template-columns:230px minmax(0,1fr) 230px;
-  gap:18px;
-  padding:20px 0;
-  min-height:0;
-}
-.panel{
-  border:1px solid var(--line);
-  background:linear-gradient(145deg,#0c1927dd,#08111ddd);
-  border-radius:13px;
-  padding:17px;
-  box-shadow:0 12px 40px #0003;
-}
-.panel-title{
-  color:var(--muted);
-  font-size:10px;
-  letter-spacing:2px;
-  margin-bottom:17px;
-}
-.side{
-  display:flex;
-  flex-direction:column;
-  gap:14px;
-}
-.stat{
-  padding:12px 0;
-  border-bottom:1px solid #183044;
-}
-.stat:last-child{border:0}
-.stat-label{
-  font-size:10px;
-  color:var(--muted);
-  letter-spacing:1px;
-}
-.stat-value{
-  font-size:14px;
-  margin-top:7px;
-  color:var(--cyan);
-}
+button,textarea{font:inherit}button{color:inherit;cursor:pointer}
+.app{width:min(1580px,100%);min-height:100dvh;margin:auto;padding:env(safe-area-inset-top) 22px env(safe-area-inset-bottom);display:flex;flex-direction:column}
+header{height:76px;display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--line);flex-shrink:0}
+.brand-mark{width:43px;height:43px;border:1px solid var(--cyan);border-radius:50%;display:grid;place-items:center;color:var(--cyan);font-size:23px;box-shadow:0 0 22px #39cafa66,inset 0 0 16px #39cafa33}
+.brand h1{font-size:18px;letter-spacing:5px;font-weight:500;margin:0;text-shadow:0 0 18px #56dfff55}
+.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:2px;margin-top:5px}
+.header-right{margin-left:auto;display:flex;align-items:center;gap:18px}
+.clock{text-align:right;font:11px/1.6 ui-monospace,monospace;color:var(--muted);letter-spacing:1px}
+.connection{font-size:9px;letter-spacing:1.4px;color:var(--muted);text-align:right;line-height:1.8}
+.indicator{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--gold);margin-right:7px;box-shadow:0 0 10px currentColor}
+.indicator.online{background:var(--green)}.indicator.busy{background:var(--cyan);animation:blink .8s infinite}
+#progressWrap{height:2px;background:#10293a;display:none;overflow:hidden}
+#progress{height:100%;width:0;background:var(--cyan);box-shadow:0 0 12px var(--cyan);transition:width .2s}
+.dashboard{flex:1;display:grid;grid-template-columns:215px minmax(0,1fr) 225px;gap:16px;padding:18px 0;min-height:0}
+.side{display:flex;flex-direction:column;gap:13px;min-width:0}
+.panel{border:1px solid var(--line);border-radius:12px;padding:15px;background:linear-gradient(145deg,#0b1d2ddd,#06111ddd);box-shadow:inset 0 1px #9ceeff0a,0 12px 35px #0004}
+.panel-title{font:9px ui-monospace,monospace;color:#8caec1;letter-spacing:2px;margin-bottom:14px}
+.stat{padding:10px 0;border-bottom:1px solid #183346}.stat:last-child{border:0;padding-bottom:0}
+.stat-label{font:9px ui-monospace,monospace;color:var(--muted);letter-spacing:1.2px}
+.stat-value{font:12px ui-monospace,monospace;margin-top:6px;color:var(--cyan);letter-spacing:.7px;overflow-wrap:anywhere}
 .stat-value.green{color:var(--green)}
-.system-note{
-  color:var(--muted);
-  font-size:11px;
-  line-height:1.7;
-}
-.tag{
-  display:inline-block;
-  font-size:9px;
-  color:var(--cyan);
-  border:1px solid #24516a;
-  border-radius:4px;
-  padding:5px 7px;
-  letter-spacing:1px;
-  margin:4px 3px 0 0;
-}
-
-/* CENTER */
-.center{
-  min-width:0;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-}
-.core-area{
-  width:100%;
-  min-height:260px;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  position:relative;
-  overflow:hidden;
-  border:1px solid var(--line);
-  border-radius:13px;
-  background:
-    radial-gradient(ellipse at center,#12344b55,transparent 58%),
-    #07111c99;
-}
-.core-area:before,.core-area:after{
-  content:"";
-  position:absolute;
-  width:280px;height:280px;
-  border:1px solid #35c5e51c;
-  border-radius:50%;
-  animation:rotate 28s linear infinite;
-}
-.core-area:after{
-  width:220px;height:220px;
-  border-style:dashed;
-  animation-direction:reverse;
-  animation-duration:38s;
-}
-.reactor{
-  width:145px;height:145px;
-  border-radius:50%;
-  position:relative;
-  display:grid;
-  place-items:center;
-  z-index:2;
-  background:radial-gradient(circle,#8beeff 0%,#1d91bd 12%,#08243a 42%,#06101b 70%);
-  box-shadow:
-    0 0 20px #32c9f588,
-    0 0 55px #32c9f555,
-    inset 0 0 20px #4bdfff88;
-  animation:breathe 4s ease-in-out infinite;
-}
-.reactor:before{
-  content:"";
-  position:absolute;
-  inset:-12px;
-  border:2px solid #4bdfff88;
-  border-radius:50%;
-  border-top-color:transparent;
-  border-bottom-color:transparent;
-  animation:rotate 9s linear infinite;
-}
-.reactor:after{
-  content:"";
-  position:absolute;
-  inset:-24px;
-  border:1px dashed #4bdfff55;
-  border-radius:50%;
-  animation:rotate 18s linear infinite reverse;
-}
-.reactor-inner{
-  width:75px;height:75px;
-  border:1px solid #b6f6ff;
-  border-radius:50%;
-  display:grid;
-  place-items:center;
-  color:#d5faff;
-  font-size:27px;
-  box-shadow:inset 0 0 18px #50dfff77,0 0 18px #50dfff66;
-}
-.core-caption{
-  z-index:2;
-  margin-top:27px;
-  text-align:center;
-}
-.core-caption strong{
-  display:block;
-  font-size:12px;
-  font-weight:500;
-  letter-spacing:4px;
-  color:var(--cyan);
-}
-.core-caption span{
-  display:block;
-  font-size:9px;
-  letter-spacing:2px;
-  color:var(--muted);
-  margin-top:7px;
-}
-.core-area.thinking .reactor{
-  animation:breathe .8s ease-in-out infinite;
-}
-.core-area.listening .reactor{
-  box-shadow:0 0 30px #58e6ae99,0 0 85px #58e6ae55;
-}
-.core-area.listening .reactor-inner{
-  border-color:var(--green);
-  color:var(--green);
-}
-
-/* CHAT */
-.chat-panel{
-  width:100%;
-  flex:1;
-  min-height:280px;
-  display:flex;
-  flex-direction:column;
-  margin-top:15px;
-  border:1px solid var(--line);
-  border-radius:13px;
-  background:#08131fbb;
-  overflow:hidden;
-}
-.chat-heading{
-  padding:13px 16px;
-  border-bottom:1px solid var(--line);
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-}
-.chat-heading span{
-  color:var(--muted);
-  font-size:10px;
-  letter-spacing:2px;
-}
-#chat{
-  flex:1;
-  min-height:210px;
-  overflow-y:auto;
-  padding:17px;
-  display:flex;
-  flex-direction:column;
-  gap:14px;
-}
-.msg{
-  max-width:88%;
-  padding:12px 15px;
-  border-radius:10px;
-  font-size:14px;
-  line-height:1.55;
-  white-space:pre-wrap;
-  overflow-wrap:anywhere;
-}
-.user{
-  align-self:flex-end;
-  background:#123348;
-  border:1px solid #245c77;
-}
-.jarvis{
-  align-self:flex-start;
-  background:#0d1e2c;
-  border:1px solid #21445a;
-}
-.who{
-  font-size:9px;
-  letter-spacing:2px;
-  color:var(--cyan);
-  margin-bottom:6px;
-}
-.user .who{color:#a3c9dc}
-
-/* COMPOSER */
-#composer{
-  padding:12px;
-  border-top:1px solid var(--line);
-  background:#07111c;
-}
-.entry{
-  display:flex;
-  align-items:flex-end;
-  gap:8px;
-}
-.entry textarea{
-  flex:1;
-  min-width:0;
-  resize:none;
-  min-height:46px;
-  max-height:120px;
-  border-radius:9px;
-  border:1px solid #28536b;
-  background:#0b1a29;
-  color:var(--text);
-  padding:13px;
-  outline:none;
-  font-size:15px;
-}
-.entry textarea:focus{border-color:var(--cyan)}
-.action{
-  border:1px solid #28536b;
-  background:#10283a;
-  border-radius:9px;
-  padding:11px 13px;
-  font-size:12px;
-  transition:.2s;
-}
-.action:hover{border-color:var(--cyan);background:#15384d}
-.action.primary{
-  background:#10435a;
-  border-color:#3bbbdc;
-  color:#e7fbff;
-}
-.action:disabled{opacity:.45}
-.controls{
-  display:flex;
-  flex-wrap:wrap;
-  gap:8px;
-  margin-top:10px;
-}
-.foot{
-  text-align:center;
-  font-size:9px;
-  letter-spacing:1.5px;
-  color:#607b90;
-  padding-top:10px;
-}
-#notice{
-  font-size:11px;
-  color:var(--muted);
-  line-height:1.5;
-  padding:10px 2px;
-  min-height:35px;
-}
-#progressWrap{
-  height:3px;
-  background:#172b3b;
-  display:none;
-  overflow:hidden;
-}
-#progress{
-  width:0;height:100%;
-  background:var(--cyan);
-  transition:width .2s;
-}
-.clear-button{
-  background:transparent;
-  border:0;
-  color:var(--muted);
-  font-size:10px;
-}
-
-/* ANIMATIONS */
-@keyframes rotate{to{transform:rotate(360deg)}}
-@keyframes breathe{
-  0%,100%{transform:scale(1);filter:brightness(1)}
-  50%{transform:scale(1.045);filter:brightness(1.25)}
-}
-@keyframes blink{50%{opacity:.3}}
-
-/* MOBILE */
-@media(max-width:850px){
-  .dashboard{
-    grid-template-columns:1fr;
-    gap:13px;
-  }
-  .side{display:none}
-  .core-area{min-height:245px}
-  .chat-panel{min-height:340px}
-  .app{padding-left:12px;padding-right:12px}
-}
-@media(max-width:430px){
-  header{height:70px}
-  .brand h1{font-size:17px}
-  .brand small{font-size:8px}
-  .connection{font-size:9px}
-  .brand-mark{width:39px;height:39px}
-  .action{padding:10px 9px;font-size:11px}
-  .msg{max-width:94%;font-size:13px}
-  .reactor{width:125px;height:125px}
-}
-  
-/* ==========================================
-   JARVIS 0.4 — CINEMATIC REACTOR HUD
-========================================== */
-
-:root {
-  --cyan: #65e6ff;
-  --blue: #168ec5;
-  --glow: rgba(65, 210, 255, .35);
-}
-
-/* Background atmosphere */
-body {
-  background:
-    radial-gradient(ellipse at 50% 15%, #123c55 0%, transparent 48%),
-    linear-gradient(rgba(72,190,230,.025) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(72,190,230,.025) 1px, transparent 1px),
-    #030811;
-  background-size: auto, 32px 32px, 32px 32px, auto;
-}
-
-/* Reactor chamber */
-.core-area {
-  min-height: 310px;
-  background:
-    radial-gradient(circle at center,
-      rgba(35,160,205,.22),
-      transparent 42%),
-    repeating-radial-gradient(circle at center,
-      transparent 0 35px,
-      rgba(65,210,255,.045) 36px 37px),
-    linear-gradient(145deg,#091b2a,#040b14);
-  box-shadow:
-    inset 0 0 60px rgba(0,0,0,.55),
-    0 0 30px rgba(25,160,210,.06);
-}
-
-/* Outer reactor calibration ring */
-.core-area::before {
-  width: 340px;
-  height: 340px;
-  border: 1px solid rgba(83,220,255,.25);
-  border-left-color: transparent;
-  border-right-color: transparent;
-  box-shadow: 0 0 20px rgba(65,210,255,.08);
-  animation: rotate 35s linear infinite;
-}
-
-/* Inner segmented ring */
-.core-area::after {
-  width: 270px;
-  height: 270px;
-  border: 2px dashed rgba(83,220,255,.25);
-  border-top-color: rgba(160,245,255,.8);
-  border-bottom-color: transparent;
-  animation: rotate 22s linear infinite reverse;
-}
-
-/* Main energy core */
-.reactor {
-  width: 145px;
-  height: 145px;
-  background:
-    radial-gradient(circle,
-      #e1fcff 0%,
-      #65e6ff 5%,
-      #168ec5 15%,
-      #092c45 42%,
-      #030b15 72%);
-  box-shadow:
-    0 0 18px #56dfff,
-    0 0 45px rgba(48,190,245,.75),
-    0 0 90px rgba(25,145,210,.35),
-    inset 0 0 28px rgba(100,225,255,.8);
-}
-
-/* Rotating reactor rings */
-.reactor::before {
-  inset: -15px;
-  border-width: 3px;
-  border-left-color: #b5f7ff;
-  border-right-color: #b5f7ff;
-  animation: rotate 8s linear infinite;
-}
-
-.reactor::after {
-  inset: -28px;
-  border: 1px dashed rgba(100,225,255,.8);
-  animation: rotate 17s linear infinite reverse;
-}
-
-/* Core center */
-.reactor-inner {
-  width: 70px;
-  height: 70px;
-  font-family: Georgia, serif;
-  font-size: 25px;
-  border-color: #d5fbff;
-  background: radial-gradient(circle,
-    rgba(100,225,255,.35),
-    transparent 70%);
-  box-shadow:
-    inset 0 0 22px rgba(70,220,255,.8),
-    0 0 25px rgba(70,220,255,.7);
-}
-
-/* Reactor energy behavior */
-.core-area.thinking .reactor {
-  animation: breathe .7s ease-in-out infinite;
-  filter: brightness(1.35);
-}
-
-.core-area.listening .reactor {
-  box-shadow:
-    0 0 35px #58e6ae,
-    0 0 90px rgba(88,230,174,.6);
-}
-
-/* More sophisticated typography */
-.core-caption strong {
-  font-size: 14px;
-  letter-spacing: 6px;
-  text-shadow: 0 0 15px rgba(86,223,255,.8);
-}
-
-.core-caption span {
-  font-family: monospace;
-  letter-spacing: 2.5px;
-}
-
-/* Panel refinements */
-.panel {
-  background:
-    linear-gradient(145deg,
-      rgba(13,31,46,.96),
-      rgba(5,14,24,.98));
-  border-color: rgba(75,195,235,.25);
-  box-shadow:
-    inset 0 1px rgba(110,225,255,.05),
-    0 12px 35px rgba(0,0,0,.35);
-}
-
-.panel-title {
-  letter-spacing: 2.5px;
-  text-shadow: 0 0 10px rgba(80,210,255,.2);
-}
-
-.stat-value {
-  font-family: monospace;
-  letter-spacing: 1px;
-  text-shadow: 0 0 12px rgba(70,210,255,.25);
-}
-
-/* Communication channel */
-.chat-panel {
-  border-color: rgba(75,195,235,.28);
-  box-shadow:
-    0 15px 45px rgba(0,0,0,.4),
-    0 0 25px rgba(30,160,210,.05);
-}
-
-.chat-heading {
-  background: linear-gradient(90deg,#102638,#081521);
-}
-
-.jarvis {
-  border-left: 2px solid var(--cyan);
-  box-shadow: 0 5px 18px rgba(0,0,0,.2);
-}
-
-.user {
-  border-right: 2px solid #3988a8;
-}
-
-/* Controls */
-.action {
-  transition:
-    background .25s,
-    border-color .25s,
-    box-shadow .25s,
-    transform .25s;
-}
-
-.action:active {
-  transform: scale(.97);
-}
-
-.action.primary {
-  box-shadow: 0 0 16px rgba(55,190,230,.13);
-}
-
-.action.primary:hover {
-  box-shadow: 0 0 22px rgba(55,190,230,.35);
-}
-
-/* Header identity */
-.brand h1 {
-  text-shadow: 0 0 15px rgba(75,210,255,.25);
-}
-
-.brand-mark {
-  box-shadow:
-    0 0 22px rgba(55,210,255,.45),
-    inset 0 0 18px rgba(55,210,255,.2);
-}
-
-/* Subtle movement */
-@keyframes breathe {
-  0%,100% {
-    transform: scale(1);
-    filter: brightness(1);
-  }
-  50% {
-    transform: scale(1.06);
-    filter: brightness(1.4);
-  }
-}
-
-/* Phone optimization */
-@media(max-width:850px) {
-  .core-area {
-    min-height: 275px;
-  }
-}
-
-@media(max-width:430px) {
-  .core-area {
-    min-height: 260px;
-  }
-
-  .reactor {
-    width: 125px;
-    height: 125px;
-  }
-}
-
-/* Accessibility */
-@media(prefers-reduced-motion:reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: .01ms !important;
-    animation-iteration-count: 1 !important;
-  }
-}
-
-
+.note{font-size:10px;color:var(--muted);line-height:1.7}
+.tag{display:inline-block;font:8px ui-monospace,monospace;color:var(--cyan);border:1px solid #28617a;border-radius:3px;padding:5px 6px;letter-spacing:1px;margin:3px 2px 0 0}
+.center{min-width:0;display:flex;flex-direction:column;gap:13px}
+.holo-stage{
+ position:relative;min-height:390px;flex:0 0 auto;overflow:hidden;border:1px solid #3bb6d344;border-radius:13px;
+ background:radial-gradient(ellipse at 50% 49%,#0c385455 0,transparent 48%),linear-gradient(145deg,#071827,#030a13 80%);
+ box-shadow:inset 0 0 90px #0009,0 0 35px #168fc00c
+}
+.holo-stage:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.3;background:linear-gradient(transparent 49.8%,#55dfff12 50%,transparent 50.3%);background-size:100% 7px}
+.stage-top{position:absolute;z-index:4;top:14px;left:17px;right:17px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+.stage-label,.stage-mode{font:9px ui-monospace,monospace;letter-spacing:1.7px;color:#83bfd4}
+.stage-mode{color:var(--cyan);text-align:right}
+.stage-foot{position:absolute;z-index:4;bottom:13px;left:17px;right:17px;display:flex;justify-content:space-between;gap:10px;font:8px ui-monospace,monospace;letter-spacing:1.2px;color:#668da5;pointer-events:none}
+.stage-foot span:last-child{text-align:right}
+.holo-wrap{position:absolute;inset:32px 0 30px;display:grid;place-items:center}
+.holo-svg{width:min(100%,520px);height:100%;overflow:visible;filter:drop-shadow(0 0 9px #36caff55)}
+.ring{transform-origin:250px 175px;animation:spin 32s linear infinite}
+.ring.reverse{animation-direction:reverse;animation-duration:25s}
+.ring.slow{animation-duration:65s}
+.pulse{animation:pulse 3.5s ease-in-out infinite;transform-origin:center}
+.energy{animation:energy 2.5s ease-in-out infinite}
+.dash{stroke-dasharray:5 9;animation:dash 15s linear infinite}
+.visual-object{transform-origin:250px 175px;animation:materialize .9s ease both}
+.holo-stage.thinking .ring{animation-duration:5s}
+.holo-stage.thinking .energy{animation-duration:.7s}
+.holo-stage.listening .visual-object{filter:drop-shadow(0 0 14px #68f2c0)}
+.holo-stage.speaking .ring{animation-duration:11s}
+.holo-stage.speaking .pulse{animation-duration:.65s}
+.holo-caption{position:absolute;z-index:4;left:0;right:0;bottom:34px;text-align:center;pointer-events:none}
+.holo-caption strong{font:11px ui-monospace,monospace;letter-spacing:4px;color:var(--ice);text-shadow:0 0 14px #65eaff99}
+.holo-caption small{display:block;margin-top:5px;font:8px ui-monospace,monospace;letter-spacing:1.6px;color:#78a9bd}
+.holo-actions{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;padding:0 5px}
+.chip{background:#091d2b;border:1px solid #24516a;border-radius:5px;padding:8px 10px;font:9px ui-monospace,monospace;letter-spacing:.7px;color:#9cc9da;transition:.2s}
+.chip:hover,.chip.active{border-color:var(--cyan);color:var(--ice);box-shadow:0 0 14px #40cfff22}
+.chat-panel{min-height:330px;flex:1;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:13px;background:#061321eF;overflow:hidden}
+.chat-heading{padding:12px 15px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;background:linear-gradient(90deg,#102638,#07131f)}
+.chat-heading span{font:9px ui-monospace,monospace;color:#9ab8c8;letter-spacing:1.6px}
+.clear-button{background:transparent;border:0;color:var(--muted);font-size:9px;letter-spacing:1px}
+#chat{flex:1;min-height:190px;max-height:430px;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth}
+.msg{max-width:88%;padding:11px 14px;border-radius:8px;font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.user{align-self:flex-end;background:#103249;border:1px solid #28617b;border-right:2px solid #58c9ec}
+.jarvis{align-self:flex-start;background:#0b1e2d;border:1px solid #21465b;border-left:2px solid var(--cyan)}
+.who{font:8px ui-monospace,monospace;letter-spacing:2px;color:var(--cyan);margin-bottom:5px}.user .who{color:#a6cbdc}
+#composer{padding:12px;border-top:1px solid var(--line);background:#06111d}
+.entry{display:flex;align-items:flex-end;gap:8px}
+.entry textarea{flex:1;min-width:0;resize:none;min-height:44px;max-height:125px;border:1px solid #28536b;border-radius:8px;background:#0a1b2a;color:var(--ice);padding:12px;outline:none;font-size:14px;line-height:1.4}
+.entry textarea:focus{border-color:var(--cyan);box-shadow:0 0 0 2px #52dfff12}
+.action{border:1px solid #28536b;background:#10283a;border-radius:7px;padding:10px 12px;font-size:10px;letter-spacing:.6px;transition:.2s;white-space:nowrap}
+.action:hover{border-color:var(--cyan);background:#15384d}.action.primary{background:#10435a;border-color:#3bbbdc;color:#e7fbff;box-shadow:0 0 15px #37bee61c}
+.action:disabled{opacity:.4;cursor:not-allowed}
+.controls{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+#notice{font-size:10px;color:var(--muted);line-height:1.5;padding:9px 2px 2px;min-height:27px}
+.foot{text-align:center;font:8px ui-monospace,monospace;letter-spacing:1.3px;color:#5f7c90;padding-top:8px}
+.activity-line{padding:8px 0;border-bottom:1px solid #173043;font:9px/1.6 ui-monospace,monospace;color:#91b0c2}
+.activity-line:last-child{border:0}
+.activity-line em{display:block;color:#5f8298;font-style:normal;font-size:8px}
+.display-readout{font:9px/1.8 ui-monospace,monospace;color:#8db3c7;white-space:pre-wrap}
+.meter{height:3px;background:#173247;margin-top:7px;overflow:hidden}.meter i{display:block;height:100%;width:68%;background:linear-gradient(90deg,#1a88b8,#8cefff);box-shadow:0 0 10px var(--cyan)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes dash{to{stroke-dashoffset:-250}}
+@keyframes pulse{0%,100%{opacity:.55;transform:scale(.96)}50%{opacity:1;transform:scale(1.04)}}
+@keyframes energy{0%,100%{opacity:.45}50%{opacity:1}}
+@keyframes materialize{from{opacity:0;transform:scale(.78)}to{opacity:1;transform:scale(1)}}
+@keyframes blink{50%{opacity:.25}}
+@media(max-width:980px){.dashboard{grid-template-columns:1fr}.side{display:none}.holo-stage{min-height:350px}.center{width:100%}}
+@media(max-width:520px){
+ .app{padding-left:10px;padding-right:10px}header{height:67px}.brand h1{font-size:16px;letter-spacing:4px}.brand small{font-size:7px}.brand-mark{width:38px;height:38px}
+ .clock{display:none}.dashboard{padding:11px 0}.holo-stage{min-height:320px}.holo-wrap{inset:30px 0 30px}.holo-caption{bottom:32px}
+ #chat{max-height:370px;padding:12px}.msg{max-width:95%;font-size:12px}.action{padding:10px 9px;font-size:9px}
+ .stage-label,.stage-mode{font-size:7px;letter-spacing:1px}.stage-foot{font-size:7px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
 </style>
 </head>
-
 <body>
 <div class="app">
-
 <header>
-  <div class="brand-mark">◉</div>
-  <div class="brand">
-    <h1>J.A.R.V.I.S.</h1>
-    <small>PERSONAL INTELLIGENCE SYSTEM</small>
-  </div>
-  <div class="header-right">
-    <div class="connection">
-      <span class="indicator" id="dot"></span>
-      <span id="state">BRAIN NOT LOADED</span>
-      <br>
-      <span id="engineLabel">LOCAL SYSTEM</span>
-    </div>
-  </div>
+ <div class="brand-mark">◉</div>
+ <div class="brand"><h1>J.A.R.V.I.S.</h1><small>PERSONAL INTELLIGENCE SYSTEM</small></div>
+ <div class="header-right">
+  <div class="clock"><div id="clockTime">--:--:--</div><div id="clockDate">INITIALIZING</div></div>
+  <div class="connection"><span class="indicator" id="dot"></span><span id="state">BRAIN NOT LOADED</span><br><span id="engineLabel">LOCAL SYSTEM</span></div>
+ </div>
 </header>
-
 <div id="progressWrap"><div id="progress"></div></div>
-
 <main class="dashboard">
-
-<!-- LEFT SYSTEM PANEL -->
 <aside class="side">
-  <section class="panel">
-    <div class="panel-title">SYSTEM OVERVIEW</div>
-    <div class="stat">
-      <div class="stat-label">AI ENGINE</div>
-      <div class="stat-value" id="engineStatus">STANDBY</div>
-    </div>
-    <div class="stat">
-      <div class="stat-label">PROCESSING</div>
-      <div class="stat-value">ON-DEVICE</div>
-    </div>
-    <div class="stat">
-      <div class="stat-label">MODEL</div>
-      <div class="stat-value">QWEN 0.5B</div>
-    </div>
-    <div class="stat">
-      <div class="stat-label">CONNECTION</div>
-      <div class="stat-value green">LOCAL SESSION</div>
-    </div>
-  </section>
-
-  <section class="panel">
-    <div class="panel-title">CAPABILITIES</div>
-    <span class="tag">CONVERSATION</span>
-    <span class="tag">LOCAL AI</span>
-    <span class="tag">VOICE OUTPUT</span>
-    <span class="tag">VOICE INPUT</span>
-    <p class="system-note">Capabilities shown reflect the current application build.</p>
-  </section>
-
-  <section class="panel">
-    <div class="panel-title">SECURITY</div>
-    <div class="system-note">
-      Local model processing.<br>
-      No API key configured.<br>
-      Conversation stored in browser storage.
-    </div>
-  </section>
+ <section class="panel">
+  <div class="panel-title">SYSTEM OVERVIEW</div>
+  <div class="stat"><div class="stat-label">AI ENGINE</div><div class="stat-value" id="engineStatus">STANDBY</div></div>
+  <div class="stat"><div class="stat-label">PROCESSING</div><div class="stat-value">ON-DEVICE</div></div>
+  <div class="stat"><div class="stat-label">MODEL</div><div class="stat-value">QWEN 0.5B</div></div>
+  <div class="stat"><div class="stat-label">SESSION</div><div class="stat-value green">LOCAL</div></div>
+ </section>
+ <section class="panel">
+  <div class="panel-title">AVAILABLE INTERFACES</div>
+  <span class="tag">CONVERSATION</span><span class="tag">VOICE</span><span class="tag">HOLOGRAMS</span><span class="tag">LOCAL AI</span>
+  <p class="note">Holographic scenes are generated locally by the interface and adapt to detected conversation topics.</p>
+ </section>
+ <section class="panel">
+  <div class="panel-title">PRIVACY</div>
+  <div class="note">The language model runs on this device after download. Chat history is stored in this browser. Model download requires internet access.</div>
+ </section>
 </aside>
 
-<!-- MAIN INTERFACE -->
 <section class="center">
-
-  <div class="core-area" id="coreArea">
-    <div class="reactor">
-      <div class="reactor-inner">J</div>
-    </div>
-    <div class="core-caption">
-      <strong>J.A.R.V.I.S.</strong>
-      <span id="coreState">AWAITING INITIALIZATION</span>
-    </div>
+ <section class="holo-stage" id="holoStage">
+  <div class="stage-top"><span class="stage-label">STARK INTERFACE // HOLOGRAPHIC DISPLAY</span><span class="stage-mode" id="visualMode">CORE SYSTEM</span></div>
+  <div class="holo-wrap">
+   <svg class="holo-svg" id="holoSvg" viewBox="0 0 500 350" role="img" aria-label="Animated circular holographic interface">
+    <defs>
+     <radialGradient id="coreGlow"><stop stop-color="#e7fdff" stop-opacity=".95"/><stop offset=".12" stop-color="#71eaff" stop-opacity=".8"/><stop offset=".42" stop-color="#168fc4" stop-opacity=".18"/><stop offset="1" stop-color="#168fc4" stop-opacity="0"/></radialGradient>
+     <linearGradient id="lineGlow" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#d8fcff"/><stop offset=".45" stop-color="#55dfff"/><stop offset="1" stop-color="#1687bd"/></linearGradient>
+     <filter id="softGlow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    </defs>
+    <g fill="none" stroke="#55dfff" stroke-width="1" opacity=".28">
+     <circle cx="250" cy="175" r="151"/><circle cx="250" cy="175" r="137"/><circle cx="250" cy="175" r="111" stroke-dasharray="2 7"/>
+     <path d="M250 12V42M250 308V338M87 175H117M383 175H413M135 60l21 21M344 269l21 21M365 60l-21 21M156 269l-21 21"/>
+    </g>
+    <g class="ring" fill="none" stroke="url(#lineGlow)" filter="url(#softGlow)">
+     <circle cx="250" cy="175" r="144" stroke-width="2" stroke-dasharray="105 13 26 9 40 18"/>
+     <path d="M250 25a150 150 0 0 1 145 110" stroke-width="1.5"/>
+     <path d="M250 325a150 150 0 0 1-145-110" stroke-width="1.5"/>
+    </g>
+    <g class="ring reverse" fill="none" stroke="#6ce8ff" opacity=".7">
+     <circle cx="250" cy="175" r="124" stroke-width="1" stroke-dasharray="2 4"/>
+     <circle cx="250" cy="175" r="117" stroke-width="3" stroke-dasharray="35 18 8 20"/>
+    </g>
+    <g fill="none" stroke="#75eaff" opacity=".7">
+     <path d="M250 43v17m0 230v17M118 175h17m230 0h17M157 82l12 12m162 162 12 12M343 82l-12 12M169 256l-12 12" stroke-width="2"/>
+     <circle cx="250" cy="175" r="99" stroke-dasharray="1 5"/>
+    </g>
+    <g class="ring slow" fill="none" stroke="#b5f8ff" opacity=".75">
+     <path d="M250 67a108 108 0 0 1 106 88" stroke-width="3" stroke-linecap="round"/>
+     <path d="M250 283a108 108 0 0 1-106-88" stroke-width="3" stroke-linecap="round"/>
+     <circle cx="250" cy="175" r="88" stroke-width=".8" stroke-dasharray="20 12"/>
+    </g>
+    <g class="pulse">
+     <circle cx="250" cy="175" r="67" fill="url(#coreGlow)"/>
+     <circle cx="250" cy="175" r="45" fill="none" stroke="#a7f5ff" stroke-width="1.4" opacity=".9"/>
+     <circle cx="250" cy="175" r="33" fill="none" stroke="#5edfff" stroke-dasharray="3 5" opacity=".8"/>
+     <circle cx="250" cy="175" r="8" fill="#dfffff" filter="url(#softGlow)"/>
+    </g>
+    <g id="subjectVisual" class="visual-object" fill="none" stroke="url(#lineGlow)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" filter="url(#softGlow)">
+     <path d="M250 124v-19m0 140v-19M199 175h-19m140 0h-19" opacity=".7"/>
+     <circle cx="250" cy="175" r="21" stroke-width="1.2"/>
+     <path d="M241 175h18m-9-9v18" stroke-width="1.5"/>
+    </g>
+    <g fill="#8beeff" font-family="monospace" font-size="7" letter-spacing="1.4" opacity=".8">
+     <text x="250" y="18" text-anchor="middle">J.A.R.V.I.S. // HOLOGRAPHIC PROCESSOR</text>
+     <text x="250" y="340" text-anchor="middle">MULTI-AXIS PROJECTION ARRAY</text>
+    </g>
+   </svg>
   </div>
+  <div class="holo-caption"><strong id="holoTitle">J.A.R.V.I.S.</strong><small id="holoSubtitle">STANDBY // AWAITING COMMAND</small></div>
+  <div class="stage-foot"><span id="holoLeft">PROJECTION: IDLE</span><span id="holoRight">SYSTEMS NOMINAL</span></div>
+ </section>
 
-  <section class="chat-panel">
-    <div class="chat-heading">
-      <span>SECURE COMMUNICATION CHANNEL</span>
-      <button class="clear-button" id="clear">CLEAR HISTORY</button>
-    </div>
+ <div class="holo-actions" aria-label="Hologram controls">
+  <button class="chip active" data-scene="core">CORE</button>
+  <button class="chip" data-scene="vehicle">VEHICLE</button>
+  <button class="chip" data-scene="blueprint">BLUEPRINT</button>
+  <button class="chip" data-scene="data">DATA</button>
+  <button class="chip" data-scene="network">NETWORK</button>
+  <button class="chip" data-scene="molecule">MOLECULE</button>
+ </div>
 
-    <div id="chat" aria-live="polite"></div>
-
-    <div id="composer">
-      <div class="entry">
-        <textarea id="input" rows="1"
-          placeholder="How may I assist you?"
-          enterkeyhint="send"></textarea>
-        <button id="send" class="action primary">SEND</button>
-      </div>
-
-      <div class="controls">
-        <button class="action primary" id="load">Initialize AI</button>
-        <button class="action" id="voice">Voice: OFF</button>
-        <button class="action" id="mic">🎙 Speak</button>
-      </div>
-
-      <div id="notice">
-        Awaiting initialization. Load the local AI model to begin.
-        First download is approximately 945 MB.
-      </div>
-
-      <div class="foot">
-        J.A.R.V.I.S. · LOCAL INTELLIGENCE · PRIVATE SESSION
-      </div>
-    </div>
-  </section>
+ <section class="chat-panel">
+  <div class="chat-heading"><span>SECURE COMMUNICATION CHANNEL</span><button class="clear-button" id="clear">CLEAR HISTORY</button></div>
+  <div id="chat" aria-live="polite"></div>
+  <div id="composer">
+   <div class="entry"><textarea id="input" rows="1" placeholder="What would you like to examine?" enterkeyhint="send"></textarea><button id="send" class="action primary">SEND</button></div>
+   <div class="controls">
+    <button class="action primary" id="load">INITIALIZE AI</button>
+    <button class="action" id="voice">VOICE: OFF</button>
+    <button class="action" id="mic">MICROPHONE</button>
+    <button class="action" id="visualize">VISUALIZE TOPIC</button>
+   </div>
+   <div id="notice">Awaiting initialization. Load the local AI model to begin. First download is approximately 945 MB.</div>
+   <div class="foot">J.A.R.V.I.S. · LOCAL INTELLIGENCE · PRIVATE SESSION</div>
+  </div>
+ </section>
 </section>
 
-<!-- RIGHT SYSTEM PANEL -->
 <aside class="side">
-  <section class="panel">
-    <div class="panel-title">SESSION STATUS</div>
-    <div class="stat">
-      <div class="stat-label">SESSION</div>
-      <div class="stat-value green">ACTIVE</div>
-    </div>
-    <div class="stat">
-      <div class="stat-label">CHAT RECORDS</div>
-      <div class="stat-value" id="messageCount">0</div>
-    </div>
-    <div class="stat">
-      <div class="stat-label">VOICE RESPONSE</div>
-      <div class="stat-value" id="voiceStatus">DISABLED</div>
-    </div>
-  </section>
-
-  <section class="panel">
-    <div class="panel-title">ACTIVITY LOG</div>
-    <div class="system-note" id="activity">
-      System interface initialized.<br><br>
-      Awaiting AI initialization.
-    </div>
-  </section>
-
-  <section class="panel">
-    <div class="panel-title">ABOUT</div>
-    <div class="system-note">
-      Personal AI companion.<br><br>
-      Powered by an open-source language model running locally in your browser.
-    </div>
-  </section>
+ <section class="panel">
+  <div class="panel-title">SESSION TELEMETRY</div>
+  <div class="stat"><div class="stat-label">AI ENGINE</div><div class="stat-value" id="rightEngine">STANDBY</div></div>
+  <div class="stat"><div class="stat-label">CHAT RECORDS</div><div class="stat-value" id="messageCount">0</div></div>
+  <div class="stat"><div class="stat-label">VOICE OUTPUT</div><div class="stat-value" id="voiceStatus">DISABLED</div></div>
+  <div class="stat"><div class="stat-label">HOLOGRAM MODE</div><div class="stat-value" id="sceneStatus">CORE SYSTEM</div></div>
+ </section>
+ <section class="panel">
+  <div class="panel-title">PROJECTION READOUT</div>
+  <div class="display-readout" id="readout">OPTICAL ARRAY: READY
+RENDER MODE: PROCEDURAL
+SUBJECT: NONE
+SYNC: STANDBY</div>
+  <div class="meter"><i id="meterFill"></i></div>
+ </section>
+ <section class="panel">
+  <div class="panel-title">ACTIVITY LOG</div>
+  <div id="activity"><div class="activity-line">Interface initialized.<em>Awaiting AI engine</em></div></div>
+ </section>
+ <section class="panel">
+  <div class="panel-title">ABOUT THIS SYSTEM</div>
+  <div class="note">A personal AI interface with locally rendered, topic-aware holographic scenes. The current build uses procedural 2D vector projections—not real volumetric 3D hardware.</div>
+ </section>
 </aside>
-
 </main>
 </div>
 
 <script type="module">
 const $=id=>document.getElementById(id);
-
 const MODEL="Qwen2.5-0.5B-Instruct-q4f16_1-MLC";
-let engine=null,loading=false,speaking=false,recognition=null;
+let engine=null,loading=false,voiceEnabled=false,recognition=null,speaking=false,activeScene="core",lastPrompt="";
 let history=[];
-
-try{
-  history=JSON.parse(localStorage.getItem("jarvis_chat_v02")||"[]");
-  if(!Array.isArray(history))history=[];
-}catch{history=[]}
-
+try{history=JSON.parse(localStorage.getItem("jarvis_chat_v02")||"[]");if(!Array.isArray(history))history=[]}catch{history=[]}
+const sceneNames={core:"CORE SYSTEM",vehicle:"VEHICLE ANALYSIS",blueprint:"TECHNICAL BLUEPRINT",data:"DATA VISUALIZATION",network:"NEURAL NETWORK",molecule:"MOLECULAR MODEL"};
 function notice(s){$("notice").textContent=s}
-
-function activity(s){$("activity").textContent=s}
-
-function setCore(state){
-  $("coreState").textContent=state.toUpperCase();
-  $("coreArea").classList.remove("thinking","listening");
-  if(state==="thinking")$("coreArea").classList.add("thinking");
-  if(state==="listening")$("coreArea").classList.add("listening");
-}
-
-function status(s,ready=false){
-  $("state").textContent=s.toUpperCase();
-  $("dot").className="indicator"+(ready?" online":loading?" busy":"");
-  $("engineStatus").textContent=ready?"ONLINE":loading?"LOADING":"STANDBY";
-  if(ready)setCore("systems online");
-}
-
-function save(){
-  try{
-    localStorage.setItem("jarvis_chat_v02",JSON.stringify(history.slice(-60)));
-  }catch(e){
-    notice("Browser storage is full or unavailable.");
-  }
-  $("messageCount").textContent=history.length;
-}
-
+function log(s){const el=document.createElement("div");el.className="activity-line";el.textContent=s;const tm=document.createElement("em");tm.textContent=new Date().toLocaleTimeString();el.append(tm);$("activity").prepend(el);while($("activity").children.length>5)$("activity").lastElementChild.remove()}
+function setState(s){$("holoSubtitle").textContent=s.toUpperCase();$("holoStage").classList.remove("thinking","listening","speaking");if(["thinking","listening","speaking"].includes(s))$("holoStage").classList.add(s);$("holoLeft").textContent="PROJECTION: "+s.toUpperCase()}
+function status(s,ready=false){$("state").textContent=s.toUpperCase();$("dot").className="indicator"+(ready?" online":loading?" busy":"");$("engineStatus").textContent=ready?"ONLINE":loading?"LOADING":"STANDBY";$("rightEngine").textContent=ready?"ONLINE":loading?"LOADING":"STANDBY"}
+function save(){try{localStorage.setItem("jarvis_chat_v02",JSON.stringify(history.slice(-60)))}catch{notice("Browser storage is full or unavailable.")}$("messageCount").textContent=history.length}
 function add(role,content,saveIt=true){
-  const item={role,content};
-  const el=document.createElement("div");
-  el.className="msg "+(role==="user"?"user":"jarvis");
-
-  const who=document.createElement("div");
-  who.className="who";
-  who.textContent=role==="user"?"YOU":"J.A.R.V.I.S.";
-
-  const body=document.createElement("div");
-  body.textContent=content;
-
-  el.append(who,body);
-  $("chat").append(el);
-  $("chat").scrollTop=$("chat").scrollHeight;
-
-  if(saveIt){
-    history.push(item);
-    save();
-  }
-  return body;
+ const el=document.createElement("div");el.className="msg "+(role==="user"?"user":"jarvis");
+ const who=document.createElement("div");who.className="who";who.textContent=role==="user"?"YOU":"J.A.R.V.I.S.";
+ const body=document.createElement("div");body.textContent=content;el.append(who,body);$("chat").append(el);$("chat").scrollTop=$("chat").scrollHeight;
+ if(saveIt){history.push({role,content});save()}return body
 }
-
-function render(){
-  $("chat").replaceChildren();
-  if(!history.length){
-    add("assistant","Good evening. Systems are standing by. Initialize my local brain when you're ready.",false);
-  }else{
-    history.forEach(m=>add(m.role==="assistant"?"assistant":"user",m.content,false));
-  }
-  $("messageCount").textContent=history.length;
-}
+function render(){ $("chat").replaceChildren();if(!history.length)add("assistant","Good evening. All visual systems are standing by. Initialize my local intelligence core when ready.",false);else history.forEach(m=>add(m.role==="assistant"?"assistant":"user",m.content,false));$("messageCount").textContent=history.length}
 render();
 
+const base=`<path d="M250 124v-19m0 140v-19M199 175h-19m140 0h-19" opacity=".7"/><circle cx="250" cy="175" r="21" stroke-width="1.2"/><path d="M241 175h18m-9-9v18" stroke-width="1.5"/>`;
+const scenes={
+ core:base,
+ vehicle:`<path d="M145 190l19-34q7-12 21-14l37-6q17-2 31 0l45 7q12 2 20 14l20 33 10 7v25h-20a18 18 0 0 1-36 0h-82a18 18 0 0 1-36 0h-22v-23z"/><path d="M181 153l-17 34h155l-20-34-43-9h-37z"/><circle cx="237" cy="174" r="8"/><circle cx="176" cy="222" r="13"/><circle cx="319" cy="222" r="13"/><path d="M236 145v-24h29v24m-14-24v-12m-72 91h-22m181 0h-20" stroke-dasharray="3 5"/><path d="M145 250h210M165 265h170" opacity=".35"/>`,
+ blueprint:`<path d="M164 95h172v160H164zM181 112h138v126H181z"/><path d="M181 175h138M250 112v126M164 95l17 17m155-17-17 17m-155 143 17-17m155 17-17-17"/><circle cx="250" cy="175" r="35"/><path d="M215 175h70m-35-35v70M202 127l-18-18m96 18 18-18m-96 114-18 18m96-18 18 18"/><path d="M130 95h22m-22 0v22m218-22h-22m22 0v22M130 255h22m-22 0v-22m218 22h-22m22 0v-22" stroke-width="2"/>`,
+ data:`<path d="M150 245V115m0 130h205"/><path d="M175 226v-45h24v45zm43 0v-80h24v80zm43 0v-112h24v112zm43 0v-62h24v62z" fill="#4edaff" fill-opacity=".13"/><path d="M175 181l43-35 43-34 43 46 40-31" stroke-width="2.5"/><g fill="#d8fbff"><circle cx="175" cy="181" r="3"/><circle cx="218" cy="146" r="3"/><circle cx="261" cy="112" r="3"/><circle cx="304" cy="158" r="3"/><circle cx="344" cy="127" r="3"/></g><path d="M164 95h172v160H164z" stroke-dasharray="2 7" opacity=".35"/>`,
+ network:`<g stroke-width="1.3"><path d="M250 175L175 120l-25 70 63 72 87 0 75-72-25-70zM175 120l125 0 75 70M150 190l100-15 125 15M175 262l75-87 87 87M300 120l-50 55"/></g><g fill="#b9f8ff"><circle cx="250" cy="175" r="13"/><circle cx="175" cy="120" r="7"/><circle cx="300" cy="120" r="7"/><circle cx="150" cy="190" r="7"/><circle cx="375" cy="190" r="7"/><circle cx="213" cy="262" r="7"/><circle cx="300" cy="262" r="7"/></g><g fill="none"><circle cx="250" cy="175" r="54" stroke-dasharray="3 6"/><circle cx="250" cy="175" r="93" stroke-dasharray="1 9"/></g>`,
+ molecule:`<g><path d="M250 175L190 133l-5 72 65 42 66-42-5-72zM190 133l116 0m-121 72 126 0m-61-30v72" /><g fill="#b8f7ff"><circle cx="250" cy="175" r="16"/><circle cx="190" cy="133" r="10"/><circle cx="306" cy="133" r="10"/><circle cx="185" cy="205" r="10"/><circle cx="315" cy="205" r="10"/><circle cx="250" cy="247" r="10"/></g><g fill="none" stroke-width="1"><circle cx="250" cy="175" r="31"/><circle cx="250" cy="175" r="75" stroke-dasharray="3 6"/></g></g>`
+};
+function setScene(scene,subject=""){
+ if(!scenes[scene])scene="core";activeScene=scene;
+ $("subjectVisual").innerHTML=scenes[scene];
+ $("visualMode").textContent=sceneNames[scene];$("sceneStatus").textContent=sceneNames[scene];
+ $("holoTitle").textContent=scene==="core"?"J.A.R.V.I.S.":sceneNames[scene];
+ $("holoSubtitle").textContent=subject?subject.toUpperCase().slice(0,46):"HOLOGRAPHIC PROJECTION READY";
+ $("readout").textContent=`OPTICAL ARRAY: ACTIVE\nRENDER MODE: PROCEDURAL VECTOR\nSUBJECT: ${subject||sceneNames[scene]}\nSYNC: LIVE`;
+ $("holoRight").textContent="VECTOR ARRAY // ONLINE";
+ document.querySelectorAll("[data-scene]").forEach(b=>b.classList.toggle("active",b.dataset.scene===scene));
+ $("meterFill").style.width=(55+Math.floor(Math.random()*40))+"%";
+}
+function detectScene(text){
+ const t=(text||"").toLowerCase();
+ if(/bmw|car|vehicle|engine|turbo|transmission|drivetrain|piston|cylinder|brake|suspension|differential/.test(t))return"vehicle";
+ if(/diagram|schematic|blueprint|how .* work|mechanism|wiring|architecture|flowchart|steps|exploded/.test(t))return"blueprint";
+ if(/chart|graph|data|statistics|numbers|compare|percentage|trend|table|calculate|math/.test(t))return"data";
+ if(/network|computer|system|software|code|program|api|server|neural|database/.test(t))return"network";
+ if(/molecule|chemical|chemistry|atom|physics|science|biology|cell|protein/.test(t))return"molecule";
+ return"core"
+}
+function visualize(text){const scene=detectScene(text);setScene(scene,text||"J.A.R.V.I.S. CORE");log("Hologram reconfigured: "+sceneNames[scene]);}
+document.querySelectorAll("[data-scene]").forEach(b=>b.addEventListener("click",()=>setScene(b.dataset.scene)));
+$("visualize").addEventListener("click",()=>visualize(lastPrompt||history.filter(x=>x.role==="user").at(-1)?.content||"core"));
+
+function tick(){const d=new Date();$("clockTime").textContent=d.toLocaleTimeString([],{hour12:false});$("clockDate").textContent=d.toLocaleDateString([],{weekday:"short",month:"short",day:"2-digit"}).toUpperCase()}
+tick();setInterval(tick,1000);
+
 $("load").addEventListener("click",async()=>{
-  if(loading||engine)return;
-
-  loading=true;
-  $("load").disabled=true;
-  status("Initializing");
-  setCore("initializing neural engine");
-  $("progressWrap").style.display="block";
-
-  notice("Connecting to the open-source WebLLM engine. Keep this page open and your device awake.");
-  activity("Downloading and initializing local AI model.");
-
-  try{
-    const {CreateMLCEngine}=await import("https://esm.run/@mlc-ai/web-llm");
-
-    engine=await CreateMLCEngine(MODEL,{
-      initProgressCallback:p=>{
-        const pct=Math.round((p.progress||0)*100);
-        $("progress").style.width=pct+"%";
-        notice(p.text||("Loading model: "+pct+"%"));
-      }
-    });
-
-    status("Brain online",true);
-    $("engineLabel").textContent="QWEN 0.5B · ON DEVICE";
-    notice("Brain loaded. Your prompts are processed on this device.");
-    activity("Local AI engine initialized successfully.");
-    $("load").textContent="Brain ready";
-    setCore("systems online");
-
-  }catch(e){
-    engine=null;
-    status("Load failed");
-    setCore("initialization failed");
-    $("load").disabled=false;
-    notice("The local model could not start: "+(e?.message||String(e))+". WebGPU or available memory may be the issue.");
-    activity("AI initialization failed. Check browser compatibility and available memory.");
-  }finally{
-    loading=false;
-    $("progressWrap").style.display="none";
-  }
+ if(loading||engine)return;loading=true;$("load").disabled=true;status("Initializing");setState("initializing");$("progressWrap").style.display="block";
+ notice("Connecting to WebLLM. Keep this page open and your device awake.");log("Local intelligence engine initialization requested.");
+ try{
+  const {CreateMLCEngine}=await import("https://esm.run/@mlc-ai/web-llm");
+  engine=await CreateMLCEngine(MODEL,{initProgressCallback:p=>{const pct=Math.round((p.progress||0)*100);$("progress").style.width=pct+"%";notice(p.text||("Loading local model: "+pct+"%"))}});
+  status("Brain online",true);$("engineLabel").textContent="QWEN 0.5B · ON DEVICE";notice("Intelligence core online. Your prompts are processed on this device.");log("Qwen local model initialized.");$("load").textContent="BRAIN ONLINE";setState("systems online");
+ }catch(e){engine=null;status("Load failed");setState("initialization failed");$("load").disabled=false;notice("The local model could not start: "+(e?.message||String(e))+". WebGPU support or available memory may be the issue.");log("AI initialization failed.");}
+ finally{loading=false;$("progressWrap").style.display="none"}
 });
 
 async function send(){
-  const text=$("input").value.trim();
-  if(!text)return;
-
-  $("input").value="";
-  $("input").style.height="46px";
-  add("user",text);
-  $("send").disabled=true;
-
-  if(!engine){
-    add("assistant","I received your message, but my AI brain is not loaded yet. Initialize the local AI first.");
-    $("send").disabled=false;
-    return;
-  }
-
-  let answer="";
-  const conversation=history.slice(-18)
-    .filter(m=>m.role==="user"||m.role==="assistant")
-    .map(m=>({role:m.role,content:m.content}));
-
-  while(conversation.length&&conversation[0].role==="assistant"){
-    conversation.shift();
-  }
-
-  const messages=[
-    {
-      role:"system",
-      content:"You are JARVIS, a capable, concise, composed personal assistant. Be honest about uncertainty. Do not claim to control the phone or access information you do not have."
-    },
-    ...conversation
-  ];
-
-  const answerEl=add("assistant","");
-  setCore("thinking");
-  activity("Processing a new user request.");
-
-  try{
-    const stream=await engine.chat.completions.create({
-      messages,
-      temperature:0.7,
-      max_tokens:450,
-      stream:true
-    });
-
-    for await(const chunk of stream){
-      answer+=chunk.choices?.[0]?.delta?.content||"";
-      answerEl.textContent=answer;
-      $("chat").scrollTop=$("chat").scrollHeight;
-    }
-
-    if(!answer)answer="I wasn't able to generate a response. Please try again.";
-
-    history.push({role:"assistant",content:answer});
-    save();
-
-    if(speaking)speak(answer);
-
-    activity("Response generated successfully.");
-    setCore("systems online");
-
-  }catch(e){
-    answerEl.textContent="I hit an error while generating a reply: "+(e?.message||String(e));
-    history.push({role:"assistant",content:answerEl.textContent});
-    save();
-    activity("Response generation encountered an error.");
-    setCore("systems online");
-  }finally{
-    $("send").disabled=false;
-    $("input").focus();
-  }
+ const text=$("input").value.trim();if(!text)return;
+ $("input").value="";$("input").style.height="44px";lastPrompt=text;add("user",text);visualize(text);$("send").disabled=true;
+ if(!engine){add("assistant","I have received your request, but my local intelligence core is not initialized. Please initialize the AI first.");$("send").disabled=false;return}
+ const conversation=history.slice(-18).filter(m=>m.role==="user"||m.role==="assistant").map(m=>({role:m.role,content:m.content}));
+ while(conversation.length&&conversation[0].role==="assistant")conversation.shift();
+ const messages=[{role:"system",content:"You are JARVIS, a composed, capable personal AI assistant. Be clear, concise, technically accurate, and honest about uncertainty. You run locally in a browser and cannot control the phone, inspect files, browse the internet, or create actual 3D geometry unless a tool explicitly provides that ability. Do not claim actions you cannot perform. When explaining technical topics, structure answers clearly."},...conversation];
+ const answerEl=add("assistant","",false);let answer="";setState("thinking");log("Analyzing request and rendering subject interface.");
+ try{
+  const stream=await engine.chat.completions.create({messages,temperature:.65,max_tokens:500,stream:true});
+  for await(const chunk of stream){answer+=chunk.choices?.[0]?.delta?.content||"";answerEl.textContent=answer;$("chat").scrollTop=$("chat").scrollHeight}
+  if(!answer)answer="I wasn't able to generate a response. Please try again.";
+  history.push({role:"assistant",content:answer});save();visualize(text+" "+answer);
+  log("Response generated. Holographic subject synchronized.");
+  if(voiceEnabled)speak(answer);else setState("systems online");
+ }catch(e){answer="I encountered an error while generating a reply: "+(e?.message||String(e));answerEl.textContent=answer;history.push({role:"assistant",content:answer});save();setState("systems online");log("Response generation error.");}
+ finally{$("send").disabled=false;$("input").focus()}
 }
-
 $("send").addEventListener("click",send);
-
-$("input").addEventListener("keydown",e=>{
-  if(e.key==="Enter"&&!e.shiftKey){
-    e.preventDefault();
-    send();
-  }
-});
-
-$("input").addEventListener("input",e=>{
-  e.target.style.height="46px";
-  e.target.style.height=Math.min(e.target.scrollHeight,120)+"px";
-});
+$("input").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
+$("input").addEventListener("input",e=>{e.target.style.height="44px";e.target.style.height=Math.min(e.target.scrollHeight,125)+"px"});
 
 function speak(text){
-  if(!("speechSynthesis"in window)){
-    notice("Speech output is not available in this browser.");
-    return;
-  }
-  speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(text);
-  u.lang="en-US";
-  u.rate=.94;
-  u.pitch=.88;
-  speechSynthesis.speak(u);
+ if(!("speechSynthesis"in window)){notice("Speech output is unavailable in this browser.");return}
+ speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=.92;u.pitch=.88;
+ u.onstart=()=>{speaking=true;setState("speaking")};u.onend=()=>{speaking=false;setState("systems online")};u.onerror=()=>{speaking=false;setState("systems online")};speechSynthesis.speak(u)
 }
-
-$("voice").addEventListener("click",()=>{
-  speaking=!speaking;
-  $("voice").textContent="Voice: "+(speaking?"ON":"OFF");
-  $("voiceStatus").textContent=speaking?"ENABLED":"DISABLED";
-
-  if(!speaking&&"speechSynthesis"in window){
-    speechSynthesis.cancel();
-  }
-  notice(speaking?"Voice replies enabled.":"Voice replies disabled.");
-});
-
+$("voice").addEventListener("click",()=>{voiceEnabled=!voiceEnabled;$("voice").textContent="VOICE: "+(voiceEnabled?"ON":"OFF");$("voiceStatus").textContent=voiceEnabled?"ENABLED":"DISABLED";if(!voiceEnabled&&"speechSynthesis"in window){speechSynthesis.cancel();speaking=false;setState("systems online")}notice(voiceEnabled?"Voice replies enabled.":"Voice replies disabled.");log("Voice output "+(voiceEnabled?"enabled":"disabled")+".")});
 $("mic").addEventListener("click",()=>{
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-
-  if(!SR){
-    notice("Live microphone transcription is not supported in this Safari session. Use iPhone keyboard dictation.");
-    $("input").focus();
-    return;
-  }
-
-  if(recognition){
-    recognition.stop();
-    recognition=null;
-    $("mic").textContent="🎙 Speak";
-    setCore("systems online");
-    return;
-  }
-
-  recognition=new SR();
-  recognition.lang="en-US";
-  recognition.interimResults=false;
-
-  recognition.onresult=e=>{
-    $("input").value=e.results[0][0].transcript;
-  };
-
-  recognition.onerror=e=>{
-    notice("Microphone issue: "+e.error);
-  };
-
-  recognition.onend=()=>{
-    $("mic").textContent="🎙 Speak";
-    recognition=null;
-    setCore("systems online");
-  };
-
-  $("mic").textContent="Listening…";
-  setCore("listening");
-  recognition.start();
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){notice("Live microphone transcription is not supported in this browser session. Use iPhone keyboard dictation.");$("input").focus();return}
+ if(recognition){recognition.stop();return}
+ recognition=new SR();recognition.lang="en-US";recognition.interimResults=true;
+ recognition.onresult=e=>{let transcript="";for(let i=e.resultIndex;i<e.results.length;i++)transcript+=e.results[i][0].transcript;$("input").value=transcript};
+ recognition.onerror=e=>notice("Microphone issue: "+e.error);
+ recognition.onend=()=>{recognition=null;$("mic").textContent="MICROPHONE";setState("systems online")};
+ $("mic").textContent="LISTENING…";setState("listening");recognition.start()
 });
-
-$("clear").addEventListener("click",()=>{
-  if(!confirm("Clear this conversation from this browser?"))return;
-  history=[];
-  save();
-  render();
-  notice("Conversation cleared.");
-  activity("Conversation history cleared.");
-});
+$("clear").addEventListener("click",()=>{if(!confirm("Clear this conversation from this browser?"))return;history=[];save();render();setScene("core");notice("Conversation cleared.");log("Conversation history cleared.")});
+setScene("core");
 </script>
 </body>
 </html>
-
