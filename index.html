@@ -432,6 +432,253 @@ header{
   .msg{max-width:94%;font-size:13px}
   .reactor{width:125px;height:125px}
 }
+  
+/* ==========================================
+   JARVIS 0.4 — CINEMATIC REACTOR HUD
+========================================== */
+
+:root {
+  --cyan: #65e6ff;
+  --blue: #168ec5;
+  --glow: rgba(65, 210, 255, .35);
+}
+
+/* Background atmosphere */
+body {
+  background:
+    radial-gradient(ellipse at 50% 15%, #123c55 0%, transparent 48%),
+    linear-gradient(rgba(72,190,230,.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(72,190,230,.025) 1px, transparent 1px),
+    #030811;
+  background-size: auto, 32px 32px, 32px 32px, auto;
+}
+
+/* Reactor chamber */
+.core-area {
+  min-height: 310px;
+  background:
+    radial-gradient(circle at center,
+      rgba(35,160,205,.22),
+      transparent 42%),
+    repeating-radial-gradient(circle at center,
+      transparent 0 35px,
+      rgba(65,210,255,.045) 36px 37px),
+    linear-gradient(145deg,#091b2a,#040b14);
+  box-shadow:
+    inset 0 0 60px rgba(0,0,0,.55),
+    0 0 30px rgba(25,160,210,.06);
+}
+
+/* Outer reactor calibration ring */
+.core-area::before {
+  width: 340px;
+  height: 340px;
+  border: 1px solid rgba(83,220,255,.25);
+  border-left-color: transparent;
+  border-right-color: transparent;
+  box-shadow: 0 0 20px rgba(65,210,255,.08);
+  animation: rotate 35s linear infinite;
+}
+
+/* Inner segmented ring */
+.core-area::after {
+  width: 270px;
+  height: 270px;
+  border: 2px dashed rgba(83,220,255,.25);
+  border-top-color: rgba(160,245,255,.8);
+  border-bottom-color: transparent;
+  animation: rotate 22s linear infinite reverse;
+}
+
+/* Main energy core */
+.reactor {
+  width: 145px;
+  height: 145px;
+  background:
+    radial-gradient(circle,
+      #e1fcff 0%,
+      #65e6ff 5%,
+      #168ec5 15%,
+      #092c45 42%,
+      #030b15 72%);
+  box-shadow:
+    0 0 18px #56dfff,
+    0 0 45px rgba(48,190,245,.75),
+    0 0 90px rgba(25,145,210,.35),
+    inset 0 0 28px rgba(100,225,255,.8);
+}
+
+/* Rotating reactor rings */
+.reactor::before {
+  inset: -15px;
+  border-width: 3px;
+  border-left-color: #b5f7ff;
+  border-right-color: #b5f7ff;
+  animation: rotate 8s linear infinite;
+}
+
+.reactor::after {
+  inset: -28px;
+  border: 1px dashed rgba(100,225,255,.8);
+  animation: rotate 17s linear infinite reverse;
+}
+
+/* Core center */
+.reactor-inner {
+  width: 70px;
+  height: 70px;
+  font-family: Georgia, serif;
+  font-size: 25px;
+  border-color: #d5fbff;
+  background: radial-gradient(circle,
+    rgba(100,225,255,.35),
+    transparent 70%);
+  box-shadow:
+    inset 0 0 22px rgba(70,220,255,.8),
+    0 0 25px rgba(70,220,255,.7);
+}
+
+/* Reactor energy behavior */
+.core-area.thinking .reactor {
+  animation: breathe .7s ease-in-out infinite;
+  filter: brightness(1.35);
+}
+
+.core-area.listening .reactor {
+  box-shadow:
+    0 0 35px #58e6ae,
+    0 0 90px rgba(88,230,174,.6);
+}
+
+/* More sophisticated typography */
+.core-caption strong {
+  font-size: 14px;
+  letter-spacing: 6px;
+  text-shadow: 0 0 15px rgba(86,223,255,.8);
+}
+
+.core-caption span {
+  font-family: monospace;
+  letter-spacing: 2.5px;
+}
+
+/* Panel refinements */
+.panel {
+  background:
+    linear-gradient(145deg,
+      rgba(13,31,46,.96),
+      rgba(5,14,24,.98));
+  border-color: rgba(75,195,235,.25);
+  box-shadow:
+    inset 0 1px rgba(110,225,255,.05),
+    0 12px 35px rgba(0,0,0,.35);
+}
+
+.panel-title {
+  letter-spacing: 2.5px;
+  text-shadow: 0 0 10px rgba(80,210,255,.2);
+}
+
+.stat-value {
+  font-family: monospace;
+  letter-spacing: 1px;
+  text-shadow: 0 0 12px rgba(70,210,255,.25);
+}
+
+/* Communication channel */
+.chat-panel {
+  border-color: rgba(75,195,235,.28);
+  box-shadow:
+    0 15px 45px rgba(0,0,0,.4),
+    0 0 25px rgba(30,160,210,.05);
+}
+
+.chat-heading {
+  background: linear-gradient(90deg,#102638,#081521);
+}
+
+.jarvis {
+  border-left: 2px solid var(--cyan);
+  box-shadow: 0 5px 18px rgba(0,0,0,.2);
+}
+
+.user {
+  border-right: 2px solid #3988a8;
+}
+
+/* Controls */
+.action {
+  transition:
+    background .25s,
+    border-color .25s,
+    box-shadow .25s,
+    transform .25s;
+}
+
+.action:active {
+  transform: scale(.97);
+}
+
+.action.primary {
+  box-shadow: 0 0 16px rgba(55,190,230,.13);
+}
+
+.action.primary:hover {
+  box-shadow: 0 0 22px rgba(55,190,230,.35);
+}
+
+/* Header identity */
+.brand h1 {
+  text-shadow: 0 0 15px rgba(75,210,255,.25);
+}
+
+.brand-mark {
+  box-shadow:
+    0 0 22px rgba(55,210,255,.45),
+    inset 0 0 18px rgba(55,210,255,.2);
+}
+
+/* Subtle movement */
+@keyframes breathe {
+  0%,100% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+  50% {
+    transform: scale(1.06);
+    filter: brightness(1.4);
+  }
+}
+
+/* Phone optimization */
+@media(max-width:850px) {
+  .core-area {
+    min-height: 275px;
+  }
+}
+
+@media(max-width:430px) {
+  .core-area {
+    min-height: 260px;
+  }
+
+  .reactor {
+    width: 125px;
+    height: 125px;
+  }
+}
+
+/* Accessibility */
+@media(prefers-reduced-motion:reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+
 </style>
 </head>
 
