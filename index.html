@@ -75,10 +75,24 @@ async function send(){
  $("input").value="";$("input").style.height="48px";
  add("user",text);$("send").disabled=true;
  if(!engine){add("assistant","I received your message, but my AI brain is not loaded yet. Tap “Load local brain” first. Your message is saved.");$("send").disabled=false;return}
- const answerEl=add("assistant","");let answer="";
- try{
-  const messages=[{role:"system",content:"You are JARVIS, a capable, concise, composed personal assistant. Be honest about uncertainty. Do not claim to control the phone or access information you do not have."},...history.slice(-18).filter(m=>m.role==="user"||m.role==="assistant").map(m=>({role:m.role,content:m.content}))];
+ let answer="";
+const conversation=history.slice(-18)
+  .filter(m=>m.role==="user"||m.role==="assistant")
+  .map(m=>({role:m.role,content:m.content}));
+
+while(conversation.length && conversation[0].role==="assistant"){
+  conversation.shift();
+}
+
+const messages=[
+  {role:"system",content:"You are JARVIS, a capable, concise, composed personal assistant. Be honest about uncertainty. Do not claim to control the phone or access information you do not have."},
+  ...conversation
+];
+
+const answerEl=add("assistant","");
+try{
   const stream=await engine.chat.completions.create({messages,temperature:0.7,max_tokens:450,stream:true});
+
   for await(const chunk of stream){answer+=chunk.choices?.[0]?.delta?.content||"";answerEl.textContent=answer;$("chat").scrollTop=$("chat").scrollHeight}
   if(!answer)answer="I wasn't able to generate a response. Please try again.";
   history.push({role:"assistant",content:answer});save();
