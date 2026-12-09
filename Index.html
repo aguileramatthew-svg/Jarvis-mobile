@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07111d">
+<title>J.A.R.V.I.S. v0.2</title>
+<style>
+:root{color-scheme:dark;--bg:#050b13;--panel:#0b1724;--line:#17364a;--cyan:#57d9f5;--muted:#8ba6b8;--text:#e7f5fb;--red:#ff7474}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#12334a 0,#07111d 45%,#040910 100%);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100svh}
+.app{max-width:760px;margin:auto;min-height:100svh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom)}
+header{padding:22px 6px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:13px}
+.core{width:48px;height:48px;border:1px solid var(--cyan);border-radius:50%;display:grid;place-items:center;color:var(--cyan);box-shadow:0 0 22px #31c9ed55,inset 0 0 18px #31c9ed22;font-size:22px}
+h1{font-size:19px;letter-spacing:4px;margin:0} .sub{font-size:11px;letter-spacing:2px;color:var(--muted);margin-top:5px}
+.status{margin-left:auto;text-align:right;font-size:11px;color:var(--muted);line-height:1.6}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#e5ad47;margin-right:5px}
+.controls{display:flex;gap:8px;flex-wrap:wrap;padding:12px 0}
+button{font:inherit;color:var(--text);background:#0d2030;border:1px solid #24516a;border-radius:12px;padding:10px 12px;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}.primary{background:#0d3a4c;border-color:#3abedb}.small{font-size:13px;padding:9px 11px}
+#progressWrap{height:4px;background:#142738;border-radius:8px;overflow:hidden;display:none}#progress{height:100%;width:0;background:var(--cyan);transition:width .2s}
+#notice{font-size:12px;color:var(--muted);padding:7px 2px;min-height:30px;line-height:1.45}
+#chat{flex:1;min-height:240px;overflow:auto;padding:12px 1px 18px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:92%;padding:12px 14px;border-radius:15px;line-height:1.48;white-space:pre-wrap;overflow-wrap:anywhere}
+.user{align-self:flex-end;background:#103348;border:1px solid #1c5a73}.jarvis{align-self:flex-start;background:#0b1b29;border:1px solid #1b3b50}.who{font-size:10px;letter-spacing:1.6px;color:var(--cyan);margin-bottom:5px}
+#composer{position:sticky;bottom:0;padding:10px 0 calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#050b13 18%)}
+.entry{display:flex;gap:8px;align-items:flex-end}.entry textarea{flex:1;resize:none;min-height:48px;max-height:130px;border-radius:14px;border:1px solid #24516a;background:#091725;color:var(--text);font:16px inherit;padding:13px;outline:none}.entry textarea:focus{border-color:var(--cyan)}
+#send{height:48px;min-width:68px}.foot{font-size:10px;color:#718b9b;text-align:center;padding-top:8px}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="core">◉</div>
+ <div><h1>J.A.R.V.I.S.</h1><div class="sub">PERSONAL ASSISTANT · v0.2</div></div>
+ <div class="status"><span class="dot" id="dot"></span><span id="state">BRAIN NOT LOADED</span><br><span id="engineLabel">LOCAL MODE</span></div>
+</header>
+<div class="controls">
+ <button class="primary small" id="load">Load local brain</button>
+ <button class="small" id="voice">Voice: OFF</button>
+ <button class="small" id="mic">🎙 Speak</button>
+ <button class="small" id="clear">Clear chat</button>
+</div>
+<div id="progressWrap"><div id="progress"></div></div>
+<div id="notice">Ready. Load the local model to enable AI replies. First download is about 945 MB and requires Wi‑Fi, free storage, and a supported browser.</div>
+<main id="chat" aria-live="polite"></main>
+<div id="composer">
+ <div class="entry"><textarea id="input" rows="1" placeholder="Message JARVIS..." enterkeyhint="send"></textarea><button id="send" class="primary">Send</button></div>
+ <div class="foot">LOCAL AI · CHAT SAVED ON THIS DEVICE · NO API KEY</div>
+</div>
+</div>
+<script type="module">
+const $=id=>document.getElementById(id);
+const MODEL="Qwen2.5-0.5B-Instruct-q4f16_1-MLC";
+let engine=null, loading=false, speaking=false, recognition=null;
+let history=[];
+try{history=JSON.parse(localStorage.getItem("jarvis_chat_v02")||"[]");if(!Array.isArray(history))history=[]}catch{history=[]}
+function save(){try{localStorage.setItem("jarvis_chat_v02",JSON.stringify(history.slice(-60)))}catch(e){notice("Browser storage is full or unavailable; current chat may not persist.")}}
+function notice(s){$("notice").textContent=s}
+function status(s,ready=false){$("state").textContent=s.toUpperCase();$("dot").style.background=ready?"#55e39b":loading?"#e5ad47":"#e5ad47"}
+function add(role,content,saveIt=true){const item={role,content};const el=document.createElement("div");el.className="msg "+(role==="user"?"user":"jarvis");const who=document.createElement("div");who.className="who";who.textContent=role==="user"?"YOU":"J.A.R.V.I.S.";const body=document.createElement("div");body.textContent=content;el.append(who,body);$("chat").append(el);$("chat").scrollTop=$("chat").scrollHeight;if(saveIt){history.push(item);save()}return body}
+function render(){ $("chat").replaceChildren();if(!history.length)add("assistant","Good evening. Systems are online. Load my local brain to begin.",false);else history.forEach(m=>add(m.role==="assistant"?"assistant":"user",m.content,false));}
+render();
+$("load").addEventListener("click",async()=>{
+ if(loading||engine)return;
+ loading=true;$("load").disabled=true;status("Downloading model");$("progressWrap").style.display="block";notice("Connecting to the open-source WebLLM engine. Keep this page open and your phone awake.");
+ try{
+  const {CreateMLCEngine}=await import("https://esm.run/@mlc-ai/web-llm");
+  engine=await CreateMLCEngine(MODEL,{initProgressCallback:p=>{const pct=Math.round((p.progress||0)*100);$("progress").style.width=pct+"%";notice(p.text||("Loading model: "+pct+"%"));}});
+  status("Brain online",true);$("engineLabel").textContent="QWEN 0.5B · ON DEVICE";notice("Brain loaded. Your prompts are processed on this device. Try asking a question.");
+  $("load").textContent="Brain ready";
+ }catch(e){engine=null;status("Load failed");$("load").disabled=false;notice("The local model could not start: "+(e?.message||String(e))+". This may mean WebGPU is unavailable or iOS ran out of memory. Your chat is still saved.");}
+ finally{loading=false;$("progressWrap").style.display="none"}
+});
+async function send(){
+ const text=$("input").value.trim();if(!text)return;
+ $("input").value="";$("input").style.height="48px";
+ add("user",text);$("send").disabled=true;
+ if(!engine){add("assistant","I received your message, but my AI brain is not loaded yet. Tap “Load local brain” first. Your message is saved.");$("send").disabled=false;return}
+ const answerEl=add("assistant","");let answer="";
+ try{
+  const messages=[{role:"system",content:"You are JARVIS, a capable, concise, composed personal assistant. Be honest about uncertainty. Do not claim to control the phone or access information you do not have."},...history.slice(-18).filter(m=>m.role==="user"||m.role==="assistant").map(m=>({role:m.role,content:m.content}))];
+  const stream=await engine.chat.completions.create({messages,temperature:0.7,max_tokens:450,stream:true});
+  for await(const chunk of stream){answer+=chunk.choices?.[0]?.delta?.content||"";answerEl.textContent=answer;$("chat").scrollTop=$("chat").scrollHeight}
+  if(!answer)answer="I wasn't able to generate a response. Please try again.";
+  history.push({role:"assistant",content:answer});save();
+  if(speaking)speak(answer);
+ }catch(e){answerEl.textContent="I hit an error while generating a reply: "+(e?.message||String(e));history.push({role:"assistant",content:answerEl.textContent});save()}
+ finally{$("send").disabled=false;$("input").focus()}
+}
+$("send").addEventListener("click",send);
+$("input").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
+$("input").addEventListener("input",e=>{e.target.style.height="48px";e.target.style.height=Math.min(e.target.scrollHeight,130)+"px"});
+function speak(text){if(!("speechSynthesis"in window)){notice("Speech output is not available in this browser.");return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=.94;u.pitch=.88;speechSynthesis.speak(u)}
+$("voice").addEventListener("click",()=>{speaking=!speaking;$("voice").textContent="Voice: "+(speaking?"ON":"OFF");if(!speaking&&"speechSynthesis"in window)speechSynthesis.cancel();notice(speaking?"Voice replies enabled.":"Voice replies disabled.")});
+$("mic").addEventListener("click",()=>{
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){notice("Live microphone transcription is not supported in this Safari session. Use the iPhone keyboard microphone (Dictation) in the message box.");$("input").focus();return}
+ if(recognition){recognition.stop();recognition=null;$("mic").textContent="🎙 Speak";return}
+ recognition=new SR();recognition.lang="en-US";recognition.interimResults=false;recognition.onresult=e=>{$("input").value=e.results[0][0].transcript};recognition.onerror=e=>notice("Microphone issue: "+e.error);recognition.onend=()=>{$("mic").textContent="🎙 Speak";recognition=null};$("mic").textContent="Listening…";recognition.start();
+});
+$("clear").addEventListener("click",()=>{if(!confirm("Clear this conversation from this browser?"))return;history=[];save();render();notice("Conversation cleared.")});
+</script>
+</body></html>
