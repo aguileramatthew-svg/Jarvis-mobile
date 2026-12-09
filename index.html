@@ -103,13 +103,59 @@ try{
 $("send").addEventListener("click",send);
 $("input").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
 $("input").addEventListener("input",e=>{e.target.style.height="48px";e.target.style.height=Math.min(e.target.scrollHeight,130)+"px"});
-function speak(text){if(!("speechSynthesis"in window)){notice("Speech output is not available in this browser.");return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=.94;u.pitch=.88;speechSynthesis.speak(u)}
-$("voice").addEventListener("click",()=>{speaking=!speaking;$("voice").textContent="Voice: "+(speaking?"ON":"OFF");if(speaking){speak("Voice test. JARVIS is online.");}else if("speechSynthesis"in window){speechSynthesis.cancel()}notice(speaking?"Voice replies enabled.":"Voice replies disabled.")});
+function speak(text){
+ if(!("speechSynthesis" in window)){
+  notice("Speech output is not available in this browser.");
+  return;
+ }
+ speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(text);
+ u.lang="en-US";
+ u.rate=.94;
+ u.pitch=.88;
+ speechSynthesis.speak(u);
+}
 
- if(!SR){notice("Live microphone transcription is not supported in this Safari session. Use the iPhone keyboard microphone (Dictation) in the message box.");$("input").focus();return}
- if(recognition){recognition.stop();recognition=null;$("mic").textContent="🎙 Speak";return}
- recognition=new SR();recognition.lang="en-US";recognition.interimResults=false;recognition.onresult=e=>{$("input").value=e.results[0][0].transcript};recognition.onerror=e=>notice("Microphone issue: "+e.error);recognition.onend=()=>{$("mic").textContent="🎙 Speak";recognition=null};$("mic").textContent="Listening…";recognition.start();
+$("voice").addEventListener("click",()=>{
+ speaking=!speaking;
+ $("voice").textContent="Voice: "+(speaking?"ON":"OFF");
+ if(speaking){
+  speak("Voice test. JARVIS is online.");
+ }else if("speechSynthesis" in window){
+  speechSynthesis.cancel();
+ }
+ notice(speaking?"Voice replies enabled.":"Voice replies disabled.");
 });
+
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+
+$("mic").addEventListener("click",()=>{
+ if(!SR){
+  notice("Live microphone transcription is not supported here. Use keyboard dictation.");
+  $("input").focus();
+  return;
+ }
+ if(recognition){
+  recognition.stop();
+  recognition=null;
+  $("mic").textContent="🎙 Speak";
+  return;
+ }
+ recognition=new SR();
+ recognition.lang="en-US";
+ recognition.interimResults=false;
+ recognition.onresult=e=>{
+  $("input").value=e.results[0][0].transcript;
+ };
+ recognition.onerror=e=>notice("Microphone issue: "+e.error);
+ recognition.onend=()=>{
+  $("mic").textContent="🎙 Speak";
+  recognition=null;
+ };
+ $("mic").textContent="Listening…";
+ recognition.start();
+});
+
 $("clear").addEventListener("click",()=>{if(!confirm("Clear this conversation from this browser?"))return;history=[];save();render();notice("Conversation cleared.")});
 </script>
 </body></html>
