@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#030914">
-<title>J.A.R.V.I.S. — Personal Intelligence</title>
+<title>J.A.R.V.I.S. | v0.6 | Neural Holographic Interface</title>
 <style>
 :root{
   color-scheme:dark;--bg:#030914;--panel:#071625;--panel2:#0a2031;
@@ -115,6 +115,28 @@ header{height:76px;display:flex;align-items:center;gap:14px;border-bottom:1px so
  .stage-label,.stage-mode{font-size:7px;letter-spacing:1px}.stage-foot{font-size:7px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+
+/* Isolated 3D test layer: the existing reactor stays beneath the projection. */
+#holoStage.holo3d-live .visual-object{visibility:hidden}
+#holoStage.holo3d-live .projection-3d{display:block}
+.projection-3d{position:absolute;inset:27px 8px 55px;z-index:3;display:none}
+.projection-3d canvas{display:block;width:100%;height:100%;outline:none;touch-action:none;cursor:grab}
+.projection-3d canvas:focus-visible{outline:1px dashed #75eaff;outline-offset:-3px}
+.projection-3d canvas:active{cursor:grabbing}
+#holo3dBadge{position:absolute;top:3px;left:50%;transform:translateX(-50%);font:9px ui-monospace,monospace;letter-spacing:2px;color:#b9f8ff;white-space:nowrap;pointer-events:none}
+#holoStage.holo3d-live .holo-caption,#holoStage.holo3d-live .stage-foot{pointer-events:none;z-index:4}
+#holo3dControls[hidden]{display:none}
+#holo3dControls{display:grid;gap:8px;padding:11px 12px;margin:0 0 10px;border:1px solid var(--line);border-radius:10px;background:#061524}
+#holo3dControls .labs[hidden]{display:none}
+#holo3dControls .labs{display:flex;flex-wrap:wrap;gap:6px}
+#holo3dControls .chip{min-height:36px}
+#holo3dControls .chip[aria-pressed=true]{border-color:#75eaff;color:#b9f8ff;background:#153748}
+#holo3dHelp,#holo3dLegend,#holo3dLegend small{color:#b0d0e1;font-size:12px;line-height:1.45}
+#holo3dLegend .cold{color:#75eaff}#holo3dLegend .hot{color:#ffa470}
+#holo3dPrompt{font-size:11px;color:#8aafc3;margin:0 2px 11px;line-height:1.4}
+#holo3dPrompt code{color:#b9f8ff}
+
+
 </style>
 </head>
 <body>
@@ -134,7 +156,7 @@ header{height:76px;display:flex;align-items:center;gap:14px;border-bottom:1px so
   <div class="panel-title">SYSTEM OVERVIEW</div>
   <div class="stat"><div class="stat-label">AI ENGINE</div><div class="stat-value" id="engineStatus">STANDBY</div></div>
   <div class="stat"><div class="stat-label">PROCESSING</div><div class="stat-value">ON-DEVICE</div></div>
-  <div class="stat"><div class="stat-label">MODEL</div><div class="stat-value">QWEN 0.5B</div></div>
+  <div class="stat"><div class="stat-label">MODEL</div><div class="stat-value" id="modelReadout">LLAMA 1B</div></div>
   <div class="stat"><div class="stat-label">SESSION</div><div class="stat-value green">LOCAL</div></div>
  </section>
  <section class="panel">
@@ -197,12 +219,15 @@ header{height:76px;display:flex;align-items:center;gap:14px;border-bottom:1px so
     </g>
    </svg>
   </div>
+  <div class="projection-3d"><canvas id="holo3dCanvas" tabindex="0" aria-label="Interactive 3D projection. Drag or use arrow keys to orbit; pinch or use plus and minus to zoom."></canvas><span id="holo3dBadge">LAB // 3D</span></div>
   <div class="holo-caption"><strong id="holoTitle">J.A.R.V.I.S.</strong><small id="holoSubtitle">STANDBY // AWAITING COMMAND</small></div>
   <div class="stage-foot"><span id="holoLeft">PROJECTION: IDLE</span><span id="holoRight">SYSTEMS NOMINAL</span></div>
  </section>
 
  <div class="holo-actions" aria-label="Hologram controls">
   <button class="chip active" data-scene="core">CORE</button>
+  <button class="chip" type="button" id="turboLabButton" aria-pressed="false" aria-controls="holo3dControls">3D TURBO</button>
+  <button class="chip" type="button" id="createHoloButton">CREATE 3D</button>
   <button class="chip" data-scene="vehicle">VEHICLE</button>
   <button class="chip" data-scene="blueprint">BLUEPRINT</button>
   <button class="chip" data-scene="data">DATA</button>
@@ -210,18 +235,38 @@ header{height:76px;display:flex;align-items:center;gap:14px;border-bottom:1px so
   <button class="chip" data-scene="molecule">MOLECULE</button>
  </div>
 
+ <p id="holo3dPrompt">Try <code>Create a 3D hologram of a lighthouse</code>, then <code>make the tower taller</code>. Initialize AI for custom objects, or tap 3D TURBO for the instant demo.</p>
+ <section id="holo3dControls" aria-label="3D projection controls" hidden>
+  <div class="labs" id="turboControls">
+   <button class="chip" type="button" data-lab="explode" aria-pressed="false">EXPLODE</button>
+   <button class="chip" type="button" data-lab="compressor" aria-pressed="false">COMPRESSOR</button>
+   <button class="chip" type="button" data-lab="turbine" aria-pressed="false">TURBINE</button>
+   <button class="chip" type="button" data-lab="intake" aria-pressed="false">INTAKE FLOW</button>
+   <button class="chip" type="button" data-lab="exhaust" aria-pressed="false">EXHAUST FLOW</button>
+   <button class="chip" type="button" data-lab="spin" aria-pressed="false">SPIN</button>
+  </div>
+  <div class="labs">
+   <button class="chip" type="button" data-lab="zoomIn" aria-label="Zoom in">+</button>
+   <button class="chip" type="button" data-lab="zoomOut" aria-label="Zoom out">−</button>
+   <button class="chip" type="button" data-lab="reset">RESET</button>
+   <button class="chip" type="button" data-lab="close">BACK TO 2D</button>
+  </div>
+  <div id="holo3dLegend"><span class="cold">CYAN: COMPRESSOR / INTAKE</span> · <span class="hot">AMBER: TURBINE / EXHAUST</span><br><small>Simplified educational model, not a specific turbo or a CAD drawing.</small></div>
+  <div class="labs" id="holo3dParts" aria-label="Generated hologram parts" hidden></div>
+  <div id="holo3dHelp" role="status">Drag to orbit. Pinch to zoom.</div>
+ </section>
  <section class="chat-panel">
   <div class="chat-heading"><span>SECURE COMMUNICATION CHANNEL</span><button class="clear-button" id="clear">CLEAR HISTORY</button></div>
   <div id="chat" aria-live="polite"></div>
   <div id="composer">
    <div class="entry"><textarea id="input" rows="1" placeholder="What would you like to examine?" enterkeyhint="send"></textarea><button id="send" class="action primary">SEND</button></div>
    <div class="controls">
-    <button class="action primary" id="load">INITIALIZE AI</button>
+    <select id="brainChoice" class="action" aria-label="Intelligence model"><option value="advanced">LLAMA 1B</option><option value="light">QWEN 0.5B</option></select><button class="action primary" id="load">INITIALIZE AI</button>
     <button class="action" id="voice">VOICE: OFF</button>
     <button class="action" id="mic">MICROPHONE</button>
     <button class="action" id="visualize">VISUALIZE TOPIC</button>
    </div>
-   <div id="notice">Awaiting initialization. Load the local AI model to begin. First download is approximately 945 MB.</div>
+   <div id="notice">Awaiting initialization. Load the local AI model to begin. First model download requires internet and substantial storage.</div>
    <div class="foot">J.A.R.V.I.S. · LOCAL INTELLIGENCE · PRIVATE SESSION</div>
   </div>
  </section>
@@ -249,7 +294,7 @@ SYNC: STANDBY</div>
  </section>
  <section class="panel">
   <div class="panel-title">ABOUT THIS SYSTEM</div>
-  <div class="note">A personal AI interface with locally rendered, topic-aware holographic scenes. The current build uses procedural 2D vector projections—not real volumetric 3D hardware.</div>
+  <div class="note">A personal AI interface with locally rendered, topic-aware holographic scenes. This test build adds a procedural 3D turbocharger and on-device generation of named 3D parts. It is not real volumetric hardware.</div>
  </section>
 </aside>
 </main>
@@ -257,7 +302,7 @@ SYNC: STANDBY</div>
 
 <script type="module">
 const $=id=>document.getElementById(id);
-const MODEL="Qwen2.5-0.5B-Instruct-q4f16_1-MLC";
+const MODELS={advanced:"Llama-3.2-1B-Instruct-q4f16_1-MLC",light:"Qwen2.5-0.5B-Instruct-q4f16_1-MLC"};
 let engine=null,loading=false,voiceEnabled=false,recognition=null,speaking=false,activeScene="core",lastPrompt="";
 let history=[];
 try{history=JSON.parse(localStorage.getItem("jarvis_chat_v02")||"[]");if(!Array.isArray(history))history=[]}catch{history=[]}
@@ -286,6 +331,7 @@ const scenes={
  molecule:`<g><path d="M250 175L190 133l-5 72 65 42 66-42-5-72zM190 133l116 0m-121 72 126 0m-61-30v72" /><g fill="#b8f7ff"><circle cx="250" cy="175" r="16"/><circle cx="190" cy="133" r="10"/><circle cx="306" cy="133" r="10"/><circle cx="185" cy="205" r="10"/><circle cx="315" cy="205" r="10"/><circle cx="250" cy="247" r="10"/></g><g fill="none" stroke-width="1"><circle cx="250" cy="175" r="31"/><circle cx="250" cy="175" r="75" stroke-dasharray="3 6"/></g></g>`
 };
 function setScene(scene,subject=""){
+ closeLab();
  if(!scenes[scene])scene="core";activeScene=scene;
  $("subjectVisual").innerHTML=scenes[scene];
  $("visualMode").textContent=sceneNames[scene];$("sceneStatus").textContent=sceneNames[scene];
@@ -307,7 +353,11 @@ function detectScene(text){
 }
 function visualize(text){const scene=detectScene(text);setScene(scene,text||"J.A.R.V.I.S. CORE");log("Hologram reconfigured: "+sceneNames[scene]);}
 document.querySelectorAll("[data-scene]").forEach(b=>b.addEventListener("click",()=>setScene(b.dataset.scene)));
-$("visualize").addEventListener("click",()=>visualize(lastPrompt||history.filter(x=>x.role==="user").at(-1)?.content||"core"));
+$("visualize").addEventListener("click",()=>{
+ const prompt=lastPrompt||history.filter(x=>x.role==="user").at(-1)?.content||"core";
+ if(labState.type)return;
+ if(resolveProjection(prompt)?.action==="turbo")startTurbo();else visualize(prompt);
+});
 
 function tick(){const d=new Date();$("clockTime").textContent=d.toLocaleTimeString([],{hour12:false});$("clockDate").textContent=d.toLocaleDateString([],{weekday:"short",month:"short",day:"2-digit"}).toUpperCase()}
 tick();setInterval(tick,1000);
@@ -317,29 +367,474 @@ $("load").addEventListener("click",async()=>{
  notice("Connecting to WebLLM. Keep this page open and your device awake.");log("Local intelligence engine initialization requested.");
  try{
   const {CreateMLCEngine}=await import("https://esm.run/@mlc-ai/web-llm");
-  engine=await CreateMLCEngine(MODEL,{initProgressCallback:p=>{const pct=Math.round((p.progress||0)*100);$("progress").style.width=pct+"%";notice(p.text||("Loading local model: "+pct+"%"))}});
-  status("Brain online",true);$("engineLabel").textContent="QWEN 0.5B · ON DEVICE";notice("Intelligence core online. Your prompts are processed on this device.");log("Qwen local model initialized.");$("load").textContent="BRAIN ONLINE";setState("systems online");
- }catch(e){engine=null;status("Load failed");setState("initialization failed");$("load").disabled=false;notice("The local model could not start: "+(e?.message||String(e))+". WebGPU support or available memory may be the issue.");log("AI initialization failed.");}
+  const choice=$("brainChoice").value; $("brainChoice").disabled=true; engine=await CreateMLCEngine(MODELS[choice],{initProgressCallback:p=>{const pct=Math.round((p.progress||0)*100);$("progress").style.width=pct+"%";notice(p.text||("Loading local model: "+pct+"%"))}});
+  status("Brain online",true);$("engineLabel").textContent=(choice==="advanced"?"LLAMA 1B":"QWEN 0.5B")+" · ON DEVICE"; $("modelReadout").textContent=choice==="advanced"?"LLAMA 1B":"QWEN 0.5B";notice("Intelligence core online. Your prompts are processed on this device.");log("Local intelligence initialized.");$("load").textContent="BRAIN ONLINE";setState("systems online");
+ }catch(e){engine=null;$("brainChoice").disabled=false;status("Load failed");setState("initialization failed");$("load").disabled=false;notice("The local model could not start: "+(e?.message||String(e))+". WebGPU support or available memory may be the issue.");log("AI initialization failed.");}
  finally{loading=false;$("progressWrap").style.display="none"}
 });
 
+/* Hologram Lab turbo geometry, adapted into a self-contained perspective renderer. */
+function makeProjection(canvas, readState) {
+ const ctx=canvas.getContext("2d"), tau=Math.PI*2;
+ if(!ctx) throw new Error("Canvas rendering is unavailable");
+ const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+ const cold="#75eaff",hot="#ff9b60",shaft="#e1f8ff", palette={cyan:cold, amber:hot, white:shaft, green:"#72efb9",red:"#ff697e",purple:"#bf9cff",blue:"#6590ff"};
+ let yaw=-.57,pitch=.23,zoom=1,frame=0,W=0,H=0,shown=false,last=0,clock=0,rotor=0;
+ const paths=[],parts=[];
+ function path(points,color,alpha=1,width=1){paths.push({points,color,alpha,width});}
+ function loop(segments,fn){return Array.from({length:segments+1},(_,i)=>fn(i/segments*tau));}
+ function withPart(id,fn){const start=paths.length;fn();parts.push({id,shapes:paths.splice(start)});}
+ function torus(radius,thickness,z,color,alpha=.62){
+  const at=(a,b)=>[(radius+thickness*Math.cos(b))*Math.cos(a),(radius+thickness*Math.cos(b))*Math.sin(a),z+thickness*Math.sin(b)];
+  for(let j=0;j<8;j++)path(loop(40,a=>at(a,j*tau/8)),color,alpha);
+  for(let j=0;j<16;j++)path(loop(12,b=>at(j*tau/16,b)),color,alpha*.73);
+ }
+ function pipe(a,b,r0,r1,color,alpha=.65) {
+  const axis=b.map((v,i)=>v-a[i]), len=Math.hypot(...axis)||1, n=axis.map(v=>v/len);
+  const cross=(u,v)=>[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
+  let u=cross(n,Math.abs(n[1])>.85?[1,0,0]:[0,1,0]), norm=Math.hypot(...u)||1;u=u.map(v=>v/norm);
+  const v=cross(n,u);
+  const at=(p,r,t)=>p.map((x,i)=>x+r*(u[i]*Math.cos(t)+v[i]*Math.sin(t)));
+  for(const [p,r] of [[a,r0],[b,r1]])path(loop(30,t=>at(p,r,t)),color,alpha,1.15);
+  for(let i=0;i<10;i++){const t=i*tau/10;path([at(a,r0,t),at(b,r1,t)],color,alpha*.65);}
+ }
+ function wheel(color,r=.7){
+  pipe([0,0,-.10],[0,0,.18],.24,.14,color,.96);
+  path(loop(38,a=>[Math.cos(a)*r,Math.sin(a)*r,-.1]),color,.72);
+  for(let i=0;i<11;i++){
+   const a=i*tau/11;
+   const at=(offset,rad,z)=>[Math.cos(a+offset)*rad,Math.sin(a+offset)*rad,z];
+   path([at(.57,.16,.17),at(.37,.39,.13),at(.11,r*.78,.04),at(0,r,-.10),at(-.16,r,-.10),at(-.07,r*.78,-.02),at(.17,.39,.06),at(.42,.16,.16),at(.57,.16,.17)],color,.95,1.3);
+  }
+ }
+ withPart("compressor",()=>{
+  torus(.88,.19,0,cold);pipe([0,0,.07],[0,0,.58],.71,.56,cold,.66);
+  pipe([.80,.43,0],[1.47,.79,0],.27,.28,cold);
+ });
+ withPart("compressorWheel",()=>wheel(cold,.71));
+ withPart("shaft",()=>{
+  pipe([0,0,-.68],[0,0,.68],.12,.12,shaft,.95);
+  pipe([0,0,-.28],[0,0,.28],.38,.38,shaft,.5);
+  torus(.32,.07,.30,shaft,.7);torus(.32,.07,-.30,shaft,.7);
+ });
+ withPart("turbine",()=>{
+  torus(.79,.18,0,hot);pipe([0,0,-.06],[0,0,-.58],.65,.42,hot,.63);
+  pipe([-.76,.38,0],[-1.39,.76,0],.27,.29,hot);
+ });
+ withPart("turbineWheel",()=>wheel(hot,.62));
+ let generic=null;
+ function rotateAxis([x,y,z],axis,a){
+  if(axis==="none")return [x,y,z];
+  const c=Math.cos(a),s=Math.sin(a);
+  return axis==="x"?[x,c*y-s*z,s*y+c*z]:axis==="y"?[c*x+s*z,y,c*z-s*x]:[c*x-s*y,s*x+c*y,z];
+ }
+ function primitives(objects){
+  const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];
+  generic=objects.map((o,i)=>{
+   const color=palette[o.color], rx=o.w/2,ry=o.h/2,rz=o.d/2;
+   const dims=[rx,ry,rz],ring=(a,y,rrx=rx,rrz=rz)=>[rrx*Math.cos(a),y,rrz*Math.sin(a)];
+   if(o.shape==="sphere"||o.shape==="dome"){
+    const dome=o.shape==="dome",a0=dome?0:-Math.PI/2;
+    for(let j=0;j<=8;j++){const a=a0+j*(Math.PI/2-a0)/8;path(loop(28,t=>ring(t,ry*Math.sin(a),rx*Math.cos(a),rz*Math.cos(a))),color,.73);}
+    for(let j=0;j<8;j++){const t=j*tau/8;path(Array.from({length:13},(_,k)=>{const a=a0+(Math.PI/2-a0)*k/12;return ring(t,ry*Math.sin(a),rx*Math.cos(a),rz*Math.cos(a));}),color,.55);}
+   }else if(o.shape==="torus"){
+    const pt=(a,b)=>[(.75+.25*Math.cos(b))*rx*Math.cos(a),ry*Math.sin(b),(.75+.25*Math.cos(b))*rz*Math.sin(a)];
+    for(let j=0;j<8;j++)path(loop(32,a=>pt(a,j*tau/8)),color,.78);
+    for(let j=0;j<16;j++)path(loop(10,b=>pt(j*tau/16,b)),color,.55);
+   }else if(o.shape==="cylinder"||o.shape==="cone"||o.shape==="tube"){
+    path(loop(30,a=>ring(a,-ry)),color,.9);
+    if(o.shape!=="cone")path(loop(30,a=>ring(a,ry)),color,.9);
+    if(o.shape==="tube"){path(loop(30,a=>ring(a,-ry,rx*.72,rz*.72)),color,.6);path(loop(30,a=>ring(a,ry,rx*.72,rz*.72)),color,.65);}
+    for(let j=0;j<12;j++){const a=j*tau/12;path([ring(a,-ry),o.shape==="cone"?[0,ry,0]:ring(a,ry)],color,.62);}
+   }else{
+    const floor=[[-rx,-ry,-rz],[rx,-ry,-rz],[rx,-ry,rz],[-rx,-ry,rz]];
+    path([...floor,floor[0]],color,.88);
+    if(o.shape==="pyramid"){for(const v of floor)path([v,[0,ry,0]],color,.84);}
+    else{const roof=floor.map(([x,_,z])=>[x,ry,z]);path([...roof,roof[0]],color,.88);for(let j=0;j<4;j++)path([floor[j],roof[j]],color,.8);}
+   }
+   const offset=[o.x,o.y,o.z];
+   const shapes=paths.splice(0).map(s=>({...s,points:s.points.map(v=>rotateAxis(v,o.turn,Math.PI/2))}));
+   // Account for spinning parts in camera framing, not only their initial orientation.
+   const radius=Math.hypot(...dims);
+   for(let j=0;j<3;j++){
+    const all=shapes.flatMap(s=>s.points.map(v=>v[j]));
+    lo[j]=Math.min(lo[j],offset[j]+(o.spin==="none"?Math.min(...all):-radius));
+    hi[j]=Math.max(hi[j],offset[j]+(o.spin==="none"?Math.max(...all):radius));
+   }
+   return {id:"primitive",partIndex:i,spin:o.spin,offset,shapes};
+  });
+  const center=lo.map((x,i)=>(x+hi[i])/2);
+  const scale=3.9/Math.max(1,...hi.map((x,i)=>x-lo[i]));
+  generic=generic.map(p=>({...p,offset:p.offset.map((x,i)=>(x-center[i])*scale),
+    shapes:p.shapes.map(s=>({...s,points:s.points.map(v=>v.map(x=>x*scale))}))}));
+ }
+ function resize(){
+  if(!shown)return;
+  const rect=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);
+  if(!rect.width||!rect.height)return;
+  W=rect.width;H=rect.height;canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  schedule();
+ }
+ function schedule(){if(shown&&!frame&&!document.hidden)frame=requestAnimationFrame(draw);}
+ function draw(time){
+  frame=0;if(!shown||!W||!H||document.hidden)return;
+  const dt=last?Math.min((time-last)/1000,.06):0;last=time;
+  const state=readState();clock+=dt;
+  if(state.spin||state.animate&&state.type==="generic")rotor=(rotor+dt*3.8)%tau;
+  const cy=Math.cos(yaw),sy=Math.sin(yaw),cx=Math.cos(pitch),sx=Math.sin(pitch),cr=Math.cos(rotor),sr=Math.sin(rotor);
+  const focal=Math.min(W,H)*1.27*zoom;
+  function projected(x,y,z) {
+   const u=cy*x+sy*z,depth=-sy*x+cy*z,v=cx*y-sx*depth,w=sx*y+cx*depth;
+   const f=focal/Math.max(1.3,5.1-w);
+   return [W/2+u*f,H*.54-v*f,w];
+  }
+  const scale=state.type==="generic"?.77:1;
+  const shift=state.explode?1.23:0;
+  const offsets={compressor:1.01+shift,compressorWheel:1.22+shift+(state.focus==="compressor"?.52:0),shaft:0,turbine:-1.01-shift,turbineWheel:-1.21-shift-(state.focus==="turbine"?.52:0)};
+  ctx.clearRect(0,0,W,H);
+  const segments=[];
+  for(const p of (state.type==="generic"?generic||[]:parts)){
+   const wheelPart=p.id.endsWith("Wheel"), side=p.id.startsWith("compressor")?"compressor":p.id.startsWith("turbine")?"turbine":"shaft";
+   const off=p.offset||[0,0,offsets[p.id]];
+   let alpha=state.type==="generic"?(state.partFocus==null||p.partIndex===state.partFocus?1:.09):(!state.focus||side===state.focus?1:.18);
+   if(wheelPart&&state.focus===side)alpha=1;
+   for(const shape of p.shapes){
+    const pixels=shape.points.map(([x,y,z])=>{
+     if(wheelPart)[x,y]=[cr*x-sr*y,sr*x+cr*y];
+     if(p.spin&&p.spin!=="none")[x,y,z]=rotateAxis([x,y,z],p.spin,rotor);
+     return projected((x+off[0])*scale,(y+off[1])*scale,(z+off[2])*scale);
+    });
+    segments.push({pixels, color:shape.color, alpha:shape.alpha*alpha,width:shape.width,depth:pixels.reduce((n,v)=>n+v[2],0)/pixels.length});
+   }
+  }
+  segments.sort((a,b)=>a.depth-b.depth);
+  ctx.lineJoin="round";
+  for(const {pixels,color,alpha,width} of segments){
+   ctx.globalAlpha=alpha;ctx.strokeStyle=color;ctx.lineWidth=width;
+   ctx.beginPath();ctx.moveTo(pixels[0][0],pixels[0][1]);for(const v of pixels.slice(1))ctx.lineTo(v[0],v[1]);ctx.stroke();
+  }
+  if(state.flow&&state.type==="turbo"){
+   const hotSide=state.flow==="exhaust",z=hotSide?offsets.turbine:offsets.compressor,color=hotSide?hot:cold;
+   const points=hotSide?[[-2.05,1.1,z],[-1.39,.76,z],[-.76,.38,z],[-.34,.54,z],[0,0,z-.13],[0,0,z-1.25]]:
+    [[0,0,z+1.2],[0,0,z+.52],[0,0,z+.08],[.41,.57,z],[.80,.43,z],[1.47,.79,z],[2.08,1.08,z]];
+   const pixels=points.map(v=>projected(...v));
+   ctx.globalAlpha=.78;ctx.strokeStyle=color;ctx.lineWidth=1.5;ctx.setLineDash([4,5]);ctx.lineDashOffset=-clock*30;
+   ctx.beginPath();ctx.moveTo(...pixels[0].slice(0,2));for(const p of pixels.slice(1))ctx.lineTo(...p.slice(0,2));ctx.stroke();ctx.setLineDash([]);
+   for(let i=0;i<10;i++){
+    const k=((i/10+clock*.54)%1)*(points.length-1), m=Math.floor(k), a=points[m], b=points[m+1],t=k-m;
+    const [x,y]=projected(...a.map((v,j)=>v+(b[j]-v)*t));
+    ctx.beginPath();ctx.fillStyle=color;ctx.arc(x,y,2.7,0,tau);ctx.fill();
+   }
+  }
+  ctx.globalAlpha=1;
+  if((state.spin||state.flow)&&state.type==="turbo"||state.type==="generic"&&state.animate)schedule();else last=0;
+ }
+ function view(dx,dy){yaw+=dx;pitch=clamp(pitch+dy,-1.3,1.3);schedule();}
+ function magnify(f){zoom=clamp(zoom*f,.65,2.6);schedule();}
+ function reset(){yaw=-.57;pitch=.23;zoom=1;rotor=0;clock=0;schedule();}
+ const pointers=new Map();
+ canvas.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0)return;pointers.set(e.pointerId,[e.clientX,e.clientY]);canvas.setPointerCapture(e.pointerId);});
+ canvas.addEventListener("pointermove",e=>{
+  const p=pointers.get(e.pointerId);if(!p)return;
+  const next=[e.clientX,e.clientY];
+  if(pointers.size===1)view((next[0]-p[0])*.012,(next[1]-p[1])*.012);
+  if(pointers.size===2){const q=[...pointers].find(([id])=>id!==e.pointerId)[1];const span=Math.hypot(p[0]-q[0],p[1]-q[1]);if(span>6)magnify(Math.hypot(next[0]-q[0],next[1]-q[1])/span);}
+  pointers.set(e.pointerId,next);
+ });
+ for(const name of ["pointerup","pointercancel","lostpointercapture"])canvas.addEventListener(name,e=>pointers.delete(e.pointerId));
+ canvas.addEventListener("wheel",e=>{if(!e.ctrlKey&&document.activeElement!==canvas)return;e.preventDefault();magnify(Math.exp(-e.deltaY*.0018));},{passive:false});
+ canvas.addEventListener("keydown",e=>{const actions={ArrowLeft:()=>view(-.18,0),ArrowRight:()=>view(.18,0),ArrowUp:()=>view(0,-.15),ArrowDown:()=>view(0,.15),"+":()=>magnify(1.18),"=":()=>magnify(1.18),"-":()=>magnify(.85)};if(actions[e.key]){e.preventDefault();actions[e.key]();}});
+ if(window.ResizeObserver)new ResizeObserver(resize).observe(canvas);
+ window.addEventListener("resize",resize);
+ document.addEventListener("visibilitychange",()=>{last=0;if(!document.hidden)schedule();});
+ return {primitives,magnify,reset,update:schedule,show(){shown=true;resize();},hide(){shown=false;cancelAnimationFrame(frame);frame=0;last=0;pointers.clear();}};
+}
+
+const labState={type:null,explode:false,focus:null,flow:null,spin:false};
+let projection=null;
+const labBase="Drag to orbit. Pinch to zoom.";
+const actions={
+ explode:"Exploded view. The compressor and turbine housings move apart along their shared shaft.",
+ assemble:"Reassembled the turbocharger.",
+ compressor:"The cyan compressor wheel draws in fresh air and pushes it out toward the engine.",
+ turbine:"The amber turbine is driven by exhaust gas. Its shaft turns the compressor wheel.",
+ exhaust:"Amber tracers enter the turbine housing from the exhaust manifold, drive the turbine, then exit toward the downpipe.",
+ intake:"Cyan tracers enter at the center of the compressor wheel and leave through the side outlet toward the engine.",
+ spin:"Both wheels turn together on the same shaft.",
+ pause:"Paused wheel rotation and cleared the airflow animation.",
+ reset:"Reset the projection and camera.",close:"Returned to the 2D display.",
+ zoomIn:"Zoomed in.",zoomOut:"Zoomed out.",
+};
+function getProjection(){
+ if(!projection)projection=makeProjection($("holo3dCanvas"),()=>labState);
+ return projection;
+}
+function syncLab(message){
+ const turbo=labState.type==="turbo",generic=labState.type==="generic";
+ $("holoStage").classList.toggle("holo3d-live",turbo||generic);
+ $("holo3dControls").hidden=!(turbo||generic);
+ $("turboControls").hidden=!turbo;
+ $("turboControls").style.display=turbo?"":"none";
+ $("holo3dLegend").hidden=!turbo;syncGeneratedControls(generic);
+ $("holo3dHelp").textContent=message||labBase;
+ $("turboLabButton").setAttribute("aria-pressed",String(turbo));
+ for(const b of document.querySelectorAll("#turboControls [data-lab]")){
+  const key=b.dataset.lab;
+  b.setAttribute("aria-pressed",String(key==="explode"?labState.explode:key==="spin"?labState.spin:labState.focus===key||labState.flow===key));
+ }
+ if(turbo||generic){
+  const title=turbo?"TURBOCHARGER":(generatedScene?.title||"AI 3D PROJECTION").toUpperCase();
+  $("holoTitle").textContent=title;
+  $("holoSubtitle").textContent=turbo?"DRAG TO ORBIT // PINCH TO ZOOM":"PROCEDURAL PRIMITIVES // NOT A CAD MODEL";
+  $("holoRight").textContent="3D ARRAY // ONLINE";
+  $("sceneStatus").textContent=title;
+  $("visualMode").textContent=title;
+  $("readout").textContent="OPTICAL ARRAY: ACTIVE\nRENDER MODE: 3D PERSPECTIVE\nSUBJECT: "+title+"\nSYNC: LIVE";
+  document.querySelectorAll("[data-scene]").forEach(b=>b.classList.remove("active"));
+ }
+}
+function closeLab(){
+ if(!labState.type)return;
+ labState.type=null;projection?.hide();syncLab();
+}
+function startTurbo(){
+ const p=getProjection(), fresh=labState.type!=="turbo";
+ if(fresh){Object.assign(labState,{type:"turbo",explode:false,focus:null,flow:null,spin:false});p.reset();}
+ syncLab();p.show();
+ return "Turbocharger projected. Cyan is the compressor side; amber is the turbine side. Try “separate the compressor wheel” or “show the exhaust flow.”";
+}
+function applyLab(action, toggle=false){
+ const p=getProjection();
+ if(action==="close"){closeLab();setScene("core");return actions.close;}
+ if(action==="zoomIn"||action==="zoomOut"){p.magnify(action==="zoomIn"?1.24:.8);return actions[action];}
+ if(action==="reset"){Object.assign(labState,{explode:false,focus:null,flow:null,spin:false,partFocus:null});p.reset();}
+ if(action==="assemble")Object.assign(labState,{explode:false,focus:null,flow:null,spin:false});
+ if(action==="explode"){labState.explode=toggle?!labState.explode:true;labState.focus=null;}
+ if(action==="compressor"||action==="turbine")labState.focus=toggle&&labState.focus===action?null:action;
+ if(action==="intake"||action==="exhaust"){labState.flow=toggle&&labState.flow===action?null:action;labState.focus=null;}
+ if(action==="spin")labState.spin=toggle?!labState.spin:true;
+ if(action==="pause"){labState.spin=false;labState.flow=null;}
+ const offNotice={explode:"Reassembled the turbocharger.",compressor:"Showing both sides.",turbine:"Showing both sides.",intake:"Intake animation off.",exhaust:"Exhaust animation off.",spin:"Wheel rotation paused."};
+ const off=action==="explode"?!labState.explode:action==="spin"?!labState.spin:["compressor","turbine"].includes(action)?!labState.focus:["intake","exhaust"].includes(action)?!labState.flow:false;
+ const message=toggle&&off?offNotice[action]:actions[action];
+ syncLab(message);p.update();return message;
+}
+function resolveProjection(text, mode=labState.type){
+ const q=text.trim().toLowerCase().replace(/[’]/g,"'");
+ const turbo=/\b(turbochargers?|turbos?)\b/.test(q);
+ const sceneVerb=/\b(show|project|display|draw|open|load|render|generate|visuali[sz]e|demo|model|hologram|explain)\b/.test(q);
+ const is3d=/\b(3[ -]?d|three[ -]dimensional|holograms?|holographic)\b/.test(q);
+ const newScene=/\b(create|generate|build|make|design|construct|draw|model|project|visuali[sz]e|render)\b/.test(q);
+ if(turbo&&(sceneVerb||is3d)&&mode!=="turbo")return {action:"turbo"};
+ if(is3d&&newScene&&mode!=="generic")return {action:"generate"};
+ if(mode==="generic"&&(/\b(make|change|move|resize|shrink|enlarge|raise|lower|add|remove|replace|paint|color|colour|hide|spin|animate|turn)\b/.test(q))&&!/\b(new hologram|new projection|start over)\b/.test(q)&&!(is3d&&/\b(create|generate|build|design|construct|project|render)\b/.test(q)))return {action:"edit"};
+ if((is3d&&newScene)||/\bproject\s+(?:an?|the|my|some)\b/.test(q))return {action:"generate"};
+ if(mode||turbo){
+  if(/\b(2d|back to core|back to (?:2d|chat)|close (?:the )?(?:lab|projection|hologram|scene))\b/.test(q))return {action:"close"};
+  if(/\b(reset|recenter|centre the view|center the view)\b/.test(q))return {action:"reset"};
+  if(/\bzoom\s*(in|out)\b/.test(q))return {action:/\bout\b/.test(q)?"zoomOut":"zoomIn"};
+ }
+ if(mode==="turbo"||(turbo&&sceneVerb)){
+  const drive=/\b(show|let(?:'s| us) see|see|highlight|isolate|separate|pull|focus|display|zoom|point|animate|trace)\b/.test(q);
+  if(/\b(reassemble|put (?:it|everything|the turbo|the parts) back together|assemble|unexplode)\b/.test(q))return {action:"assemble"};
+  if(/\b(pause|stop|freeze)\b/.test(q)&&(/\b(spin|spinning|flow|turning|rotation|animation|moving)\b/.test(q)||/^(?:please )?(?:pause|stop)[.!]?$/.test(q)))return {action:"pause"};
+  if(/\b(explode|exploded|take (?:it|the turbo|everything) apart)\b/.test(q))return {action:"explode"};
+  if(/\b(?:make it spin|spin it|start spinning|resume spinning)\b/.test(q)||(/\b(spin|turn|rotate|animate)\b/.test(q)&&/\b(turbine|wheels?|rotor|shaft|spin|compressor)\b/.test(q)&&!/\b(flow|path|gases|air)\b/.test(q)))return {action:"spin"};
+  if(/\b(exhaust|hot side)\b/.test(q)&&/\b(flow|path|gases|go|travels?|moves?|trace|follow)\b/.test(q))return {action:"exhaust"};
+  if(/\b(intake|cold side|fresh air|charge air)\b/.test(q)&&/\b(flow|path|air|go|travels?|moves?|trace|follow)\b/.test(q)&&drive)return {action:"intake"};
+  if(drive&&/\bcompressor\b/.test(q)&&/\b(wheel|side|compressor|impeller)\b/.test(q))return {action:"compressor"};
+  if(drive&&/\bturbine\b/.test(q))return {action:"turbine"};
+ }
+ if(turbo&&(sceneVerb||/^(?:jarvis[,.]? )?(?:turbo|turbocharger)[.!]?$/.test(q)))return {action:"turbo"};
+ if(is3d&&sceneVerb)return {action:"generate"};
+ if(mode==="turbo"&&/^(?:(?:can|could|would) you |please |(?:jarvis[, ]+)|now |(?:ok|okay)[, ]+)*(?:show|make|highlight|isolate|move|trace|animate|focus|separate|put|let me see|light|switch|hide|resume)\b/.test(q))return {action:"interpret"};
+ return null;
+}
+function parseObject(s){
+ const f=s.indexOf("{"),l=s.lastIndexOf("}");
+ if(f<0||l<f)return null;
+ try{return JSON.parse(s.slice(f,l+1));}catch{return null;}
+}
+async function askDirector(system,text,max_tokens,schema){
+ const request={messages:[{role:"system",content:system},{role:"user",content:text}],temperature:.2,max_tokens,stream:false};
+ let result;
+ try{
+  result=await engine.chat.completions.create(schema?{...request,response_format:{type:"json_object",schema}}:request);
+ }catch(e){
+  if(!schema||!/grammar|schema|response.format|unsupported/i.test(String(e?.message||e)))throw e;
+  result=await engine.chat.completions.create(request);
+ }
+ const raw=result.choices?.[0]?.message?.content||"";
+ const parsed=parseObject(raw);
+ if(parsed||!schema)return parsed; return null;
+ // A long generation may stop before closing the array. Keep only complete, valid part objects.
+ const partsMarker=/"parts"\s*:\s*\[/.exec(raw);
+ if(!partsMarker)return null;
+ const parts=(raw.slice(partsMarker.index+partsMarker[0].length).match(/\{[^{}]*\}/g)||[])
+  .map(parseObject).filter(Boolean);
+ return parts.length?{title:(raw.match(/"title"\s*:\s*"([^"]+)"/)||[])[1],parts}:null;
+}
+async function runProjection(plan,text){
+ if(plan.action==="generate"||plan.action==="edit")return buildScene(text,plan.action==="edit");
+ if(plan.action==="interpret"){
+  if(!engine)return null;
+  const json=await askDirector('Interpret a follow-up for the active turbocharger hologram. Output only JSON like {"action":"exhaust"}. Choose one action only: assemble, explode, compressor, turbine, intake, exhaust, spin, pause, reset, close, zoomIn, zoomOut, or none. If the user wants exhaust gases highlighted, choose exhaust. If asked to separate the cold-side wheel choose compressor. Choose none for regular questions.',text,45);
+  if(!modelActions.has(json?.action))return null;
+  plan={action:json.action};
+ }
+ if(plan.action==="turbo")return startTurbo();
+ if(!labState.type){
+  if(["close","reset","zoomIn","zoomOut"].includes(plan.action))return null;
+  startTurbo();
+ }
+ return applyLab(plan.action);
+}
+function makeLabReply(answer){
+ add("assistant",answer);log("Projection controls updated.");
+ if(voiceEnabled)speak(answer);else setState("systems online");
+}
+$("turboLabButton").addEventListener("click",()=>{try{startTurbo();$("holo3dHelp").textContent=labBase;}catch(e){closeLab();notice("Could not open 3D renderer: "+e.message);}});
+document.querySelectorAll("[data-lab]").forEach(b=>b.addEventListener("click",()=>applyLab(b.dataset.lab,true)));
+
+/* The local model proposes data, never code. All geometry is constructed locally. */
+let generatedScene=null;
+const meshTypes=["box","cylinder","cone","sphere","torus","pyramid","tube","dome"];
+const meshColors=["cyan","amber","white","green","red","purple","blue"];
+const generationSchema=JSON.stringify({
+ type:"object",properties:{
+  title:{type:"string"},
+  parts:{type:"array",items:{type:"object",properties:{
+   name:{type:"string"},shape:{type:"string",enum:meshTypes},
+   x:{type:"number"},y:{type:"number"},z:{type:"number"},
+   w:{type:"number"},h:{type:"number"},d:{type:"number"},
+   color:{type:"string",enum:meshColors},
+   turn:{type:"string",enum:["none","x","y","z"]},
+   spin:{type:"string",enum:["none","x","y","z"]},
+  },required:["name","shape","x","y","z","w","h","d","color","turn","spin"],additionalProperties:false}},
+ },required:["title","parts"],additionalProperties:false,
+});
+const sceneSystem='You design 3D holograms as named physical parts. Return ONLY a JSON object with title and parts. Make the silhouette recognizable, not one generic shape. Use about 4–8 named parts, centered close to zero. Position is x=right, y=up, z=front. Size is w=width, h=height, d=depth. For cylinder, cone, tube, dome and pyramid the default axis is vertical. turn x/y/z rotates the shape 90 degrees around that axis; spin x/y/z animates it, otherwise none. Allowed shapes: '+meshTypes.join(', ')+'. Colors: '+meshColors.join(', ')+'. Use no Markdown. Example for a buoy: {"title":"Buoy","parts":[{"name":"float","shape":"sphere","x":0,"y":0,"z":0,"w":1.5,"h":0.9,"d":1.5,"color":"red","turn":"none","spin":"none"},{"name":"mast","shape":"cylinder","x":0,"y":0.6,"z":0,"w":0.15,"h":1.1,"d":0.15,"color":"white","turn":"none","spin":"none"},{"name":"marker","shape":"cone","x":0,"y":1.25,"z":0,"w":0.56,"h":0.5,"d":0.56,"color":"amber","turn":"none","spin":"none"}]}. For EDIT, return the full updated scene and change only what was requested. Keep unmentioned parts, dimensions, and coordinates.';
+const axisNames=new Set(["none","x","y","z"]);
+const displayName=(value,fallback)=>typeof value==="string"&&value.trim()?value.replace(/[\x00-\x1f\x7f]/g," ").trim().slice(0,58):fallback;
+function cleanScene(data,fallbackTitle){
+ const cap=(v,lo,hi)=>typeof v==="number"&&Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):null;
+ const input=Array.isArray(data?.parts)?data.parts:[];
+ const parts=input.slice(0,16).flatMap((p,i)=>{
+  if(!p||!meshTypes.includes(p.shape))return [];
+  const x=cap(p.x,-4,4),y=cap(p.y,-4,4),z=cap(p.z,-4,4);
+  const w=cap(p.w,.06,6),h=cap(p.h,.06,6),d=cap(p.d,.06,6);
+  if([x,y,z,w,h,d].includes(null))return [];
+  return [{name:displayName(p.name,"Part "+(i+1)),shape:p.shape,x,y,z,w,h,d,
+    color:meshColors.includes(p.color)?p.color:"cyan",
+    turn:axisNames.has(p.turn)?p.turn:"none",spin:axisNames.has(p.spin)?p.spin:"none"}];
+ });
+ return parts.length?{title:displayName(data.title,fallbackTitle||"Custom hologram"),parts}:null;
+}
+async function buildScene(text,edit){
+ if(!engine)return "Tap Initialize AI to create a new hologram. The 3D Turbo demo does not need a model download.";
+ const old=edit?generatedScene:null;
+ const request=old?"EDIT this scene. Existing scene: "+JSON.stringify(old)+"\nRequested change: "+text.slice(0,550):"CREATE a new hologram for this request: "+text.slice(0,550);
+ $("holo3dHelp").textContent="JARVIS is planning the geometry…";
+ notice(edit?"Updating the current hologram…":"Designing a new hologram from your prompt…");
+ setState(edit?"revising projection":"constructing projection");
+ let plan;
+ try{
+  plan=await askDirector(sceneSystem,request,1250,generationSchema);
+  const next=cleanScene(plan,old?.title);
+  if(!next || (old && next.parts.length < old.parts.length && !/remove|delete|replace|simplify/i.test(text))){
+   if(old)syncLab("Kept the current hologram; the requested edit did not return a valid plan.");
+   return "The local model didn’t produce a usable 3D plan. Try a simpler object or name two or three parts you want included.";
+  }
+  const p=getProjection();generatedScene=next;
+  p.primitives(next.parts);
+  Object.assign(labState,{type:"generic",explode:false,focus:null,flow:null,spin:false,partFocus:null,animate:next.parts.some(x=>x.spin!=="none")});
+  if(!old)p.reset();
+  syncLab(edit?"Updated the active scene. Tap a part to isolate it.":"Generated from your request. Tap a part to isolate it, or describe a change.");
+  p.show();
+  return (edit?"Updated ":"Built ")+next.title+" from "+next.parts.length+" named 3D parts. Drag to rotate or ask me to change it.";
+ }catch(e){
+  if(old)syncLab("Kept the current hologram because the edit did not finish.");
+  throw e;
+ }finally{notice("Local brain online. Model prompts and scene planning run in this browser.");}
+}
+function pickGeneratedPart(index){
+ if(labState.type!=="generic"||!generatedScene?.parts[index])return;
+ labState.partFocus=labState.partFocus===index?null:index;
+ syncLab(labState.partFocus===null?"Showing all parts.":"Isolated "+generatedScene.parts[index].name+". Tap again to show all parts.");
+ projection.update();
+}
+function syncGeneratedControls(generic){
+ const container=$("holo3dParts"), formerlyFocused=document.activeElement?.dataset?.partIndex;
+ container.hidden=!generic;
+ if(!generic){container.replaceChildren();return;}
+ const fragment=document.createDocumentFragment();
+ for(const [i,v] of (generatedScene?.parts||[]).entries()){
+  const b=document.createElement("button");b.type="button";b.className="chip";b.dataset.partIndex=i;
+  b.textContent=v.name;b.setAttribute("aria-pressed",String(i===labState.partFocus));fragment.append(b);
+ }
+ container.replaceChildren(fragment);
+ if(formerlyFocused!==undefined)container.querySelector('[data-part-index="'+formerlyFocused+'"]')?.focus({preventScroll:true});
+}
+$("holo3dParts").addEventListener("click",e=>{const b=e.target.closest("[data-part-index]");if(b)pickGeneratedPart(Number(b.dataset.partIndex));});
+$("createHoloButton").addEventListener("click",()=>{
+ if(!$("input").value.trim())$("input").value="Create a 3D hologram of ";
+ $("input").focus();
+ notice(engine?"Describe the object you want JARVIS to build.":"Describe an object, then initialize AI to generate a new hologram.");
+});
+
+let promptPending=false;
 async function send(){
+ if(promptPending||loading)return;
  const text=$("input").value.trim();if(!text)return;
- $("input").value="";$("input").style.height="44px";lastPrompt=text;add("user",text);visualize(text);$("send").disabled=true;
- if(!engine){add("assistant","I have received your request, but my local intelligence core is not initialized. Please initialize the AI first.");$("send").disabled=false;return}
- const conversation=history.slice(-18).filter(m=>m.role==="user"||m.role==="assistant").map(m=>({role:m.role,content:m.content}));
+
+ $("input").value="";$("input").style.height="44px";lastPrompt=text;add("user",text);
+ let plan=resolveProjection(text);
+ promptPending=true;$("send").disabled=true;$("clear").disabled=true;
+ try{
+  if(!plan && engine && /\b(show|visualize|visualise|illustrate|explain|display|render|project|draw)\b/i.test(text) && /\b(how|model|structure|assembly|system|inside|looks?|works?|diagram|object)\b/i.test(text)){
+   setState("planning projection");
+   try{
+    const decision=await askDirector('Choose whether a physical 3D object would help answer the request. Return JSON {"action":"generate"} for physical objects, {"action":"turbo"} for turbochargers, or {"action":"none"} for abstract topics or ordinary questions. Do not generate for abstract concepts.',text,48);
+    if(["generate","turbo"].includes(decision?.action))plan=decision;
+   }catch(e){log("Scene classification unavailable; using chat.");}
+  }
+  if(plan){
+   try{
+    const response=await runProjection(plan,text);
+    if(response){
+     if(engine && /\b(how|why|explain|works?)\b/i.test(text) && ["turbo","generate"].includes(plan.action) && labState.type){
+      try{
+       const explanation=await engine.chat.completions.create({messages:[{role:"system",content:"You are JARVIS. Explain the requested physical mechanism accurately in 3 to 5 concise sentences. The projection is illustrative, not engineering CAD. Do not claim unsupported actions."},{role:"user",content:text}],temperature:.3,max_tokens:300,stream:false});
+       const detail=explanation.choices?.[0]?.message?.content;
+       makeLabReply(response+(detail?"\n\n"+detail:""));return;
+      }catch(e){log("Explanation unavailable; projection retained.");}
+     }
+     makeLabReply(response);return;
+    }
+   }catch(e){
+    if(plan.action!=="interpret"){
+     makeLabReply("I couldn't complete the 3D command: "+(e?.message||String(e)));
+     return;
+    }
+   }
+  }
+  if(!labState.type)visualize(text);
+  if(!engine){add("assistant","Initialize AI to chat, or tap 3D TURBO to try the hologram without downloading a model.");return;}
+ const conversation=history.slice(-12).filter(m=>m.role==="user"||m.role==="assistant").map(m=>({role:m.role,content:m.content}));
  while(conversation.length&&conversation[0].role==="assistant")conversation.shift();
- const messages=[{role:"system",content:"You are JARVIS, a composed, capable personal AI assistant. Be clear, concise, technically accurate, and honest about uncertainty. You run locally in a browser and cannot control the phone, inspect files, browse the internet, or create actual 3D geometry unless a tool explicitly provides that ability. Do not claim actions you cannot perform. When explaining technical topics, structure answers clearly."},...conversation];
+ const messages=[{role:"system",content:"You are JARVIS, a composed, resourceful technical assistant. Answer the actual question first. Use relevant conversation context, distinguish facts from assumptions, explain mechanisms causally, and never invent measurements. Address the user as sir occasionally, not in every sentence. Be concise but expand when requested. You run locally in a browser and cannot control the phone, inspect files, or browse the internet. The page handles 3D actions separately. Never claim you changed the display from an ordinary chat reply. Explain technology in clear steps."+ (labState.type==="turbo"?" The user is looking at a simplified 3D turbocharger. Cyan is the compressor and amber is the turbine. Current view: "+(labState.explode?"exploded":"assembled")+", focus "+(labState.focus||"none")+", airflow "+(labState.flow||"off")+".":"")},...conversation];
  const answerEl=add("assistant","",false);let answer="";setState("thinking");log("Analyzing request and rendering subject interface.");
  try{
-  const stream=await engine.chat.completions.create({messages,temperature:.65,max_tokens:500,stream:true});
+  const stream=await engine.chat.completions.create({messages,temperature:.35,max_tokens:650,stream:true});
   for await(const chunk of stream){answer+=chunk.choices?.[0]?.delta?.content||"";answerEl.textContent=answer;$("chat").scrollTop=$("chat").scrollHeight}
   if(!answer)answer="I wasn't able to generate a response. Please try again.";
-  history.push({role:"assistant",content:answer});save();visualize(text+" "+answer);
+  history.push({role:"assistant",content:answer});save();if(!labState.type)visualize(text+" "+answer);
   log("Response generated. Holographic subject synchronized.");
   if(voiceEnabled)speak(answer);else setState("systems online");
  }catch(e){answer="I encountered an error while generating a reply: "+(e?.message||String(e));answerEl.textContent=answer;history.push({role:"assistant",content:answer});save();setState("systems online");log("Response generation error.");}
- finally{$("send").disabled=false;$("input").focus()}
+
+ }finally{promptPending=false;$("send").disabled=false;$("clear").disabled=false;}
 }
 $("send").addEventListener("click",send);
 $("input").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
@@ -366,3 +861,4 @@ setScene("core");
 </script>
 </body>
 </html>
+
