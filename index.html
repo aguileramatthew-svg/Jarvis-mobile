@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#030914">
-<title>J.A.R.V.I.S. | v0.7 | Neural Holographic Interface</title>
+<title>J.A.R.V.I.S. | v0.8 | Neural Holographic Interface</title>
 <style>
 :root{
   color-scheme:dark;--bg:#030914;--panel:#071625;--panel2:#0a2031;
@@ -137,6 +137,8 @@ header{height:76px;display:flex;align-items:center;gap:14px;border-bottom:1px so
 #holo3dPrompt code{color:#b9f8ff}
 
 
+
+html,body{max-width:100%;overflow-x:hidden}.dashboard,.center,.panel,.app{min-width:0}.dashboard>*{min-width:0}button{max-width:100%;white-space:normal;overflow-wrap:anywhere}input,textarea,select{min-width:0;max-width:100%}.stage-mode{max-width:45%;overflow-wrap:anywhere}.chat,.message{overflow-wrap:anywhere}@media(max-width:700px){.app{padding-left:10px;padding-right:10px}.dashboard{grid-template-columns:minmax(0,1fr)}.header-right{gap:5px}.stage-label,.stage-mode{letter-spacing:.5px}.stage-foot{letter-spacing:.4px}}
 </style>
 </head>
 <body>
@@ -396,8 +398,9 @@ function makeProjection(canvas, readState) {
  const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
  const cold="#75eaff",hot="#ff9b60",shaft="#e1f8ff", palette={cyan:cold, amber:hot, white:shaft, green:"#72efb9",red:"#ff697e",purple:"#bf9cff",blue:"#6590ff"};
  let yaw=-.57,pitch=.23,zoom=1,frame=0,W=0,H=0,shown=false,last=0,clock=0,rotor=0;
- const paths=[],parts=[];
+ const paths=[],parts=[]; let solid=true;
  function path(points,color,alpha=1,width=1){paths.push({points,color,alpha,width});}
+ function face(points,color){paths.push({points:[...points,points[0]],color,alpha:.72,width:.65,face:true});}
  function loop(segments,fn){return Array.from({length:segments+1},(_,i)=>fn(i/segments*tau));}
  function withPart(id,fn){const start=paths.length;fn();parts.push({id,shapes:paths.splice(start)});}
  function torus(radius,thickness,z,color,alpha=.62){
@@ -449,7 +452,21 @@ function makeProjection(canvas, readState) {
   generic=objects.map((o,i)=>{
    const color=palette[o.color], rx=o.w/2,ry=o.h/2,rz=o.d/2;
    const dims=[rx,ry,rz],ring=(a,y,rrx=rx,rrz=rz)=>[rrx*Math.cos(a),y,rrz*Math.sin(a)];
-   if(o.shape==="sphere"||o.shape==="dome"){
+   if(["gear","ringgear","vane","flange","rotor","tube"].includes(o.shape)){
+    const n=o.shape==="gear"||o.shape==="ringgear"?Math.max(8,Math.min(48,o.teeth||24))*4:48;
+    const outer=[],inner=[];
+    for(let j=0;j<n;j++){const a=j*tau/n;let r=1,ri=o.shape==="gear"?.22:.68;
+     if(o.shape==="gear")r=j%4===1||j%4===2?1:.86;
+     if(o.shape==="ringgear")ri=j%4===1||j%4===2?.68:.79;
+     if(o.shape==="rotor")r=Math.cos(a*5)>.30?1:.55;
+     if(o.shape==="vane")r=Math.cos(a*4)>.15?1:.48;
+     outer.push([a,r]);inner.push([a,Math.min(ri,r*.8)]);
+    }
+    const pt=(arr,j,y)=>{const [a,r]=arr[j%n];return ring(a,y,rx*r,rz*r)};
+    for(let j=0;j<n;j++){const k=j+1;for(const y of [-ry,ry])face([pt(outer,j,y),pt(outer,k,y),pt(inner,k,y),pt(inner,j,y)],color);
+     for(const arr of [outer,inner])face([pt(arr,j,-ry),pt(arr,k,-ry),pt(arr,k,ry),pt(arr,j,ry)],color);
+    }
+   }else if(o.shape==="sphere"||o.shape==="dome"){
     const dome=o.shape==="dome",a0=dome?0:-Math.PI/2;
     for(let j=0;j<=8;j++){const a=a0+j*(Math.PI/2-a0)/8;path(loop(28,t=>ring(t,ry*Math.sin(a),rx*Math.cos(a),rz*Math.cos(a))),color,.73);}
     for(let j=0;j<8;j++){const t=j*tau/8;path(Array.from({length:13},(_,k)=>{const a=a0+(Math.PI/2-a0)*k/12;return ring(t,ry*Math.sin(a),rx*Math.cos(a),rz*Math.cos(a));}),color,.55);}
@@ -468,6 +485,8 @@ function makeProjection(canvas, readState) {
     if(o.shape==="pyramid"){for(const v of floor)path([v,[0,ry,0]],color,.84);}
     else{const roof=floor.map(([x,_,z])=>[x,ry,z]);path([...roof,roof[0]],color,.88);for(let j=0;j<4;j++)path([floor[j],roof[j]],color,.8);}
    }
+   if(o.shape==="cylinder"||o.shape==="cone")for(let j=0;j<24;j++){const a=j*tau/24,b=(j+1)*tau/24;face([ring(a,-ry),ring(b,-ry),o.shape==="cone"?[0,ry,0]:ring(b,ry),o.shape==="cone"?[0,ry,0]:ring(a,ry)],color);}
+   if(o.shape==="box"){const v=[[-rx,-ry,-rz],[rx,-ry,-rz],[rx,ry,-rz],[-rx,ry,-rz],[-rx,-ry,rz],[rx,-ry,rz],[rx,ry,rz],[-rx,ry,rz]];for(const f of [[0,1,2,3],[4,5,6,7],[0,4,7,3],[1,5,6,2],[0,1,5,4],[3,2,6,7]])face(f.map(i=>v[i]),color);}
    const offset=[o.x,o.y,o.z];
    const shapes=paths.splice(0).map(s=>({...s,points:s.points.map(v=>rotateAxis(v,o.turn,Math.PI/2))}));
    // Account for spinning parts in camera framing, not only their initial orientation.
@@ -521,14 +540,14 @@ function makeProjection(canvas, readState) {
      if(p.spin&&p.spin!=="none")[x,y,z]=rotateAxis([x,y,z],p.spin,rotor);
      return projected((x+off[0])*scale,(y+off[1])*scale,(z+off[2])*scale);
     });
-    segments.push({pixels, color:shape.color, alpha:shape.alpha*alpha,width:shape.width,depth:pixels.reduce((n,v)=>n+v[2],0)/pixels.length});
+    segments.push({pixels, color:shape.color, alpha:shape.alpha*alpha,width:shape.width,face:shape.face,depth:pixels.reduce((n,v)=>n+v[2],0)/pixels.length});
    }
   }
   segments.sort((a,b)=>a.depth-b.depth);
   ctx.lineJoin="round";
-  for(const {pixels,color,alpha,width} of segments){
+  for(const {pixels,color,alpha,width,face} of segments){
    ctx.globalAlpha=alpha;ctx.strokeStyle=color;ctx.lineWidth=width;
-   ctx.beginPath();ctx.moveTo(pixels[0][0],pixels[0][1]);for(const v of pixels.slice(1))ctx.lineTo(v[0],v[1]);ctx.stroke();
+   ctx.beginPath();ctx.moveTo(pixels[0][0],pixels[0][1]);for(const v of pixels.slice(1))ctx.lineTo(v[0],v[1]);if(face&&solid){ctx.fillStyle=color;ctx.globalAlpha=alpha*.58;ctx.fill();ctx.globalAlpha=alpha*.65;}ctx.stroke();
   }
   if(state.flow&&state.type==="turbo"){
    const hotSide=state.flow==="exhaust",z=hotSide?offsets.turbine:offsets.compressor,color=hotSide?hot:cold;
@@ -564,7 +583,7 @@ function makeProjection(canvas, readState) {
  if(window.ResizeObserver)new ResizeObserver(resize).observe(canvas);
  window.addEventListener("resize",resize);
  document.addEventListener("visibilitychange",()=>{last=0;if(!document.hidden)schedule();});
- return {primitives,magnify,reset,update:schedule,show(){shown=true;resize();},hide(){shown=false;cancelAnimationFrame(frame);frame=0;last=0;pointers.clear();}};
+ return {primitives,magnify,reset,toggleSolid(){solid=!solid;schedule();return solid;},update:schedule,show(){shown=true;resize();},hide(){shown=false;cancelAnimationFrame(frame);frame=0;last=0;pointers.clear();}};
 }
 
 const labState={type:null,explode:false,focus:null,flow:null,spin:false};
@@ -602,7 +621,7 @@ function syncLab(message){
  if(turbo||generic){
   const title=turbo?"TURBOCHARGER":(generatedScene?.title||"AI 3D PROJECTION").toUpperCase();
   $("holoTitle").textContent=title;
-  $("holoSubtitle").textContent=turbo?"DRAG TO ORBIT // PINCH TO ZOOM":"PROCEDURAL PRIMITIVES // NOT A CAD MODEL";
+  $("holoSubtitle").textContent=turbo?"DRAG TO ORBIT // PINCH TO ZOOM":"VISUAL CORTEX // ILLUSTRATIVE GEOMETRY";
   $("holoRight").textContent="3D ARRAY // ONLINE";
   $("sceneStatus").textContent=title;
   $("visualMode").textContent=title;
@@ -642,7 +661,7 @@ function resolveProjection(text, mode=labState.type){
  const sceneVerb=/\b(show|project|display|draw|open|load|render|generate|visuali[sz]e|demo|model|hologram|explain)\b/.test(q);
  const is3d=/\b(3[ -]?d|three[ -]dimensional|holograms?|holographic)\b/.test(q);
  const newScene=/\b(create|generate|build|make|design|construct|draw|model|project|visuali[sz]e|render)\b/.test(q);
- if(turbo&&(sceneVerb||is3d)&&mode!=="turbo")return {action:"turbo"};
+ if(turbo&&(sceneVerb||is3d)&&mode!=="turbo"&&!/\b(engine|n54|inline.six|assembly with)\b/.test(q))return {action:"turbo"};
  if(is3d&&newScene&&mode!=="generic")return {action:"generate"};
  if(mode==="generic"&&(/\b(make|change|move|resize|shrink|enlarge|raise|lower|add|remove|replace|paint|color|colour|hide|spin|animate|turn)\b/.test(q))&&!/\b(new hologram|new projection|start over)\b/.test(q)&&!(is3d&&/\b(create|generate|build|design|construct|project|render)\b/.test(q)))return {action:"edit"};
  if((is3d&&newScene)||/\bproject\s+(?:an?|the|my|some)\b/.test(q))return {action:"generate"};
@@ -715,7 +734,7 @@ document.querySelectorAll("[data-lab]").forEach(b=>b.addEventListener("click",()
 
 /* The local model proposes data, never code. All geometry is constructed locally. */
 let generatedScene=null;
-const meshTypes=["box","cylinder","cone","sphere","torus","pyramid","tube","dome"];
+const meshTypes=["box","cylinder","cone","sphere","torus","pyramid","tube","dome","gear","ringgear","vane","flange","rotor"];
 const meshColors=["cyan","amber","white","green","red","purple","blue"];
 const generationSchema=JSON.stringify({
  type:"object",properties:{
@@ -730,7 +749,7 @@ const generationSchema=JSON.stringify({
   },required:["name","shape","x","y","z","w","h","d","color","turn","spin"],additionalProperties:false}},
  },required:["title","parts"],additionalProperties:false,
 });
-const sceneSystem='You design 3D holograms as named physical parts. Return ONLY a JSON object with title and parts. Make the silhouette recognizable, not one generic shape. Use about 4–8 named parts, centered close to zero. Position is x=right, y=up, z=front. Size is w=width, h=height, d=depth. For cylinder, cone, tube, dome and pyramid the default axis is vertical. turn x/y/z rotates the shape 90 degrees around that axis; spin x/y/z animates it, otherwise none. Allowed shapes: '+meshTypes.join(', ')+'. Colors: '+meshColors.join(', ')+'. Use no Markdown. Example for a buoy: {"title":"Buoy","parts":[{"name":"float","shape":"sphere","x":0,"y":0,"z":0,"w":1.5,"h":0.9,"d":1.5,"color":"red","turn":"none","spin":"none"},{"name":"mast","shape":"cylinder","x":0,"y":0.6,"z":0,"w":0.15,"h":1.1,"d":0.15,"color":"white","turn":"none","spin":"none"},{"name":"marker","shape":"cone","x":0,"y":1.25,"z":0,"w":0.56,"h":0.5,"d":0.56,"color":"amber","turn":"none","spin":"none"}]}. For EDIT, return the full updated scene and change only what was requested. Keep unmentioned parts, dimensions, and coordinates.';
+const sceneSystem='You design 3D holograms as named physical parts. Return ONLY a JSON object with title and parts. Make the silhouette recognizable, not one generic shape. Use about 5–10 named parts, centered close to zero. Position is x=right, y=up, z=front. Size is w=width, h=height, d=depth. For cylinder, cone, tube, dome and pyramid the default axis is vertical. turn x/y/z rotates the shape 90 degrees around that axis; spin x/y/z animates it, otherwise none. For mechanical assemblies use coaxial gears, ringgear (internal teeth), vane (four-lobe rotor), rotor (five lobes), flange (annular disc), and tube (hollow housing). For N54 VANOS use a vane rotor inside a coaxial housing, not a hydraulic piston; camshaft along same axis. Keep parts physically aligned. Allowed shapes: '+meshTypes.join(', ')+'. Colors: '+meshColors.join(', ')+'. Use no Markdown. Example for a buoy: {"title":"Buoy","parts":[{"name":"float","shape":"sphere","x":0,"y":0,"z":0,"w":1.5,"h":0.9,"d":1.5,"color":"red","turn":"none","spin":"none"},{"name":"mast","shape":"cylinder","x":0,"y":0.6,"z":0,"w":0.15,"h":1.1,"d":0.15,"color":"white","turn":"none","spin":"none"},{"name":"marker","shape":"cone","x":0,"y":1.25,"z":0,"w":0.56,"h":0.5,"d":0.56,"color":"amber","turn":"none","spin":"none"}]}. For EDIT, return the full updated scene and change only what was requested. Keep unmentioned parts, dimensions, and coordinates.';
 const axisNames=new Set(["none","x","y","z"]);
 const displayName=(value,fallback)=>typeof value==="string"&&value.trim()?value.replace(/[\x00-\x1f\x7f]/g," ").trim().slice(0,58):fallback;
 function cleanScene(data,fallbackTitle){
@@ -792,6 +811,7 @@ function syncGeneratedControls(generic){
  container.replaceChildren(fragment);
  if(formerlyFocused!==undefined)container.querySelector('[data-part-index="'+formerlyFocused+'"]')?.focus({preventScroll:true});
 }
+const surfaceButton=document.createElement("button");surfaceButton.className="chip";surfaceButton.textContent="SOLID / WIRE";surfaceButton.onclick=()=>{const on=getProjection().toggleSolid();notice(on?"Solid surfaces enabled":"Wireframe enabled");};$("holo3dControls").prepend(surfaceButton);
 $("holo3dParts").addEventListener("click",e=>{const b=e.target.closest("[data-part-index]");if(b)pickGeneratedPart(Number(b.dataset.partIndex));});
 $("createHoloButton").addEventListener("click",()=>{
  if(!$("input").value.trim())$("input").value="Create a 3D hologram of ";
@@ -821,7 +841,7 @@ async function send(){
     if(response){
      if(engine && /\b(how|why|explain|works?)\b/i.test(text) && ["turbo","generate"].includes(plan.action) && labState.type){
       try{
-       const explanation=await engine.chat.completions.create({messages:[{role:"system",content:"You are JARVIS. Explain the requested physical mechanism accurately in 3 to 5 concise sentences. The projection is illustrative, not engineering CAD. Do not claim unsupported actions."},{role:"user",content:text}],temperature:.3,max_tokens:300,stream:false});
+       const explanation=await engine.chat.completions.create({messages:[{role:"system",content:"You are JARVIS. The local renderer has already successfully displayed an illustrative model. Explain the mechanism accurately in 3 to 5 concise sentences. Do not say you cannot render it. N54 VANOS uses vane-type hydraulic phasers, not a piston-type adjuster. The projection is illustrative, not engineering CAD. Do not claim unsupported actions."},{role:"user",content:text+"\nConfirmed rendered scene: "+response}],temperature:.3,max_tokens:300,stream:false});
        const detail=explanation.choices?.[0]?.message?.content;
        makeLabReply(response+(detail?"\n\n"+detail:""));return;
       }catch(e){log("Explanation unavailable; projection retained.");}
@@ -839,7 +859,7 @@ async function send(){
   if(!engine){add("assistant","Connect Brain to chat, or tap 3D TURBO to try the hologram without connecting to the cloud.");return;}
  const conversation=history.slice(-12).filter(m=>m.role==="user"||m.role==="assistant").map(m=>({role:m.role,content:m.content}));
  while(conversation.length&&conversation[0].role==="assistant")conversation.shift();
- const messages=[{role:"system",content:"You are JARVIS, a composed, resourceful technical assistant. Answer the actual question first. Use relevant conversation context, distinguish facts from assumptions, explain mechanisms causally, and never invent measurements. Address the user as sir occasionally, not in every sentence. Be concise but expand when requested. You use a cloud language model and cannot control the phone, inspect files, or browse the internet. The page handles 3D actions separately. Never claim you changed the display from an ordinary chat reply. Explain technology in clear steps."+ (labState.type==="turbo"?" The user is looking at a simplified 3D turbocharger. Cyan is the compressor and amber is the turbine. Current view: "+(labState.explode?"exploded":"assembled")+", focus "+(labState.focus||"none")+", airflow "+(labState.flow||"off")+".":"")},...conversation];
+ const messages=[{role:"system",content:"You are JARVIS, a composed, resourceful technical assistant. Answer the actual question first. Use relevant conversation context, distinguish facts from assumptions, explain mechanisms causally, and never invent measurements. Address the user as sir occasionally, not in every sentence. Be concise but expand when requested. You use a cloud language model and cannot control the phone, inspect files, or browse the internet. The page handles 3D actions separately. Current generated scene: "+(generatedScene&&labState.type==="generic"?JSON.stringify(generatedScene).slice(0,3500):"none")+".  Never claim you changed the display from an ordinary chat reply. Explain technology in clear steps."+ (labState.type==="turbo"?" The user is looking at a simplified 3D turbocharger. Cyan is the compressor and amber is the turbine. Current view: "+(labState.explode?"exploded":"assembled")+", focus "+(labState.focus||"none")+", airflow "+(labState.flow||"off")+".":"")},...conversation];
  const answerEl=add("assistant","",false);let answer="";setState("thinking");log("Analyzing request and rendering subject interface.");
  try{
   const stream=await engine.chat.completions.create({messages,temperature:.35,max_tokens:650,stream:true});
