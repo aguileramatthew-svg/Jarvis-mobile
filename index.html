@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#030914">
-<title>J.A.R.V.I.S. | v0.6 | Neural Holographic Interface</title>
+<title>J.A.R.V.I.S. | v0.7 | Neural Holographic Interface</title>
 <style>
 :root{
   color-scheme:dark;--bg:#030914;--panel:#071625;--panel2:#0a2031;
@@ -146,7 +146,7 @@ header{height:76px;display:flex;align-items:center;gap:14px;border-bottom:1px so
  <div class="brand"><h1>J.A.R.V.I.S.</h1><small>PERSONAL INTELLIGENCE SYSTEM</small></div>
  <div class="header-right">
   <div class="clock"><div id="clockTime">--:--:--</div><div id="clockDate">INITIALIZING</div></div>
-  <div class="connection"><span class="indicator" id="dot"></span><span id="state">BRAIN NOT LOADED</span><br><span id="engineLabel">LOCAL SYSTEM</span></div>
+  <div class="connection"><span class="indicator" id="dot"></span><span id="state">BRAIN NOT LOADED</span><br><span id="engineLabel">CLOUD SYSTEM</span></div>
  </div>
 </header>
 <div id="progressWrap"><div id="progress"></div></div>
@@ -156,17 +156,17 @@ header{height:76px;display:flex;align-items:center;gap:14px;border-bottom:1px so
   <div class="panel-title">SYSTEM OVERVIEW</div>
   <div class="stat"><div class="stat-label">AI ENGINE</div><div class="stat-value" id="engineStatus">STANDBY</div></div>
   <div class="stat"><div class="stat-label">PROCESSING</div><div class="stat-value">ON-DEVICE</div></div>
-  <div class="stat"><div class="stat-label">MODEL</div><div class="stat-value" id="modelReadout">LLAMA 1B</div></div>
-  <div class="stat"><div class="stat-label">SESSION</div><div class="stat-value green">LOCAL</div></div>
+  <div class="stat"><div class="stat-label">MODEL</div><div class="stat-value" id="modelReadout">GPT-OSS 120B</div></div>
+  <div class="stat"><div class="stat-label">SESSION</div><div class="stat-value green">CLOUD</div></div>
  </section>
  <section class="panel">
   <div class="panel-title">AVAILABLE INTERFACES</div>
-  <span class="tag">CONVERSATION</span><span class="tag">VOICE</span><span class="tag">HOLOGRAMS</span><span class="tag">LOCAL AI</span>
+  <span class="tag">CONVERSATION</span><span class="tag">VOICE</span><span class="tag">HOLOGRAMS</span><span class="tag">CLOUD AI</span>
   <p class="note">Holographic scenes are generated locally by the interface and adapt to detected conversation topics.</p>
  </section>
  <section class="panel">
   <div class="panel-title">PRIVACY</div>
-  <div class="note">The language model runs on this device after download. Chat history is stored in this browser. Model download requires internet access.</div>
+  <div class="note">AI requests and recent conversation context are sent to Groq through your private Worker. Chat history stays in this browser between sessions.</div>
  </section>
 </aside>
 
@@ -235,7 +235,7 @@ header{height:76px;display:flex;align-items:center;gap:14px;border-bottom:1px so
   <button class="chip" data-scene="molecule">MOLECULE</button>
  </div>
 
- <p id="holo3dPrompt">Try <code>Create a 3D hologram of a lighthouse</code>, then <code>make the tower taller</code>. Initialize AI for custom objects, or tap 3D TURBO for the instant demo.</p>
+ <p id="holo3dPrompt">Try <code>Create a 3D hologram of a lighthouse</code>, then <code>make the tower taller</code>. Connect Brain for custom objects, or tap 3D TURBO for the instant demo.</p>
  <section id="holo3dControls" aria-label="3D projection controls" hidden>
   <div class="labs" id="turboControls">
    <button class="chip" type="button" data-lab="explode" aria-pressed="false">EXPLODE</button>
@@ -261,13 +261,13 @@ header{height:76px;display:flex;align-items:center;gap:14px;border-bottom:1px so
   <div id="composer">
    <div class="entry"><textarea id="input" rows="1" placeholder="What would you like to examine?" enterkeyhint="send"></textarea><button id="send" class="action primary">SEND</button></div>
    <div class="controls">
-    <select id="brainChoice" class="action" aria-label="Intelligence model"><option value="advanced">LLAMA 1B</option><option value="light">QWEN 0.5B</option></select><button class="action primary" id="load">INITIALIZE AI</button>
+    <select id="brainChoice" class="action" aria-label="Intelligence model"><option value="advanced">GPT-OSS 120B</option><option value="light">GPT-OSS 20B</option></select><input id="accessToken" type="password" autocomplete="off" placeholder="Private access token" aria-label="Private access token" style="max-width:100%;background:#07131f;color:#c9f5ff;border:1px solid #326477;padding:9px;border-radius:5px"><button class="action primary" id="load">CONNECT BRAIN</button>
     <button class="action" id="voice">VOICE: OFF</button>
     <button class="action" id="mic">MICROPHONE</button>
     <button class="action" id="visualize">VISUALIZE TOPIC</button>
    </div>
-   <div id="notice">Awaiting initialization. Load the local AI model to begin. First model download requires internet and substantial storage.</div>
-   <div class="foot">J.A.R.V.I.S. · LOCAL INTELLIGENCE · PRIVATE SESSION</div>
+   <div id="notice">Enter your private JARVIS access token to connect. No model download required.</div>
+   <div class="foot">J.A.R.V.I.S. · CLOUD INTELLIGENCE · PRIVATE SESSION</div>
   </div>
  </section>
 </section>
@@ -294,7 +294,7 @@ SYNC: STANDBY</div>
  </section>
  <section class="panel">
   <div class="panel-title">ABOUT THIS SYSTEM</div>
-  <div class="note">A personal AI interface with locally rendered, topic-aware holographic scenes. This test build adds a procedural 3D turbocharger and on-device generation of named 3D parts. It is not real volumetric hardware.</div>
+  <div class="note">A personal AI interface with locally rendered, topic-aware holographic scenes. This test build adds a procedural 3D turbocharger and cloud-assisted generation of named 3D parts. It is not real volumetric hardware.</div>
  </section>
 </aside>
 </main>
@@ -302,7 +302,8 @@ SYNC: STANDBY</div>
 
 <script type="module">
 const $=id=>document.getElementById(id);
-const MODELS={advanced:"Llama-3.2-1B-Instruct-q4f16_1-MLC",light:"Qwen2.5-0.5B-Instruct-q4f16_1-MLC"};
+const ENDPOINT="https://jarvis-neuralcore.aguilera-matthew.workers.dev/";
+let accessToken="", totalTokens=0;
 let engine=null,loading=false,voiceEnabled=false,recognition=null,speaking=false,activeScene="core",lastPrompt="";
 let history=[];
 try{history=JSON.parse(localStorage.getItem("jarvis_chat_v02")||"[]");if(!Array.isArray(history))history=[]}catch{history=[]}
@@ -318,7 +319,7 @@ function add(role,content,saveIt=true){
  const body=document.createElement("div");body.textContent=content;el.append(who,body);$("chat").append(el);$("chat").scrollTop=$("chat").scrollHeight;
  if(saveIt){history.push({role,content});save()}return body
 }
-function render(){ $("chat").replaceChildren();if(!history.length)add("assistant","Good evening. All visual systems are standing by. Initialize my local intelligence core when ready.",false);else history.forEach(m=>add(m.role==="assistant"?"assistant":"user",m.content,false));$("messageCount").textContent=history.length}
+function render(){ $("chat").replaceChildren();if(!history.length)add("assistant","Good evening. All visual systems are standing by. Connect my cloud intelligence core when ready.",false);else history.forEach(m=>add(m.role==="assistant"?"assistant":"user",m.content,false));$("messageCount").textContent=history.length}
 render();
 
 const base=`<path d="M250 124v-19m0 140v-19M199 175h-19m140 0h-19" opacity=".7"/><circle cx="250" cy="175" r="21" stroke-width="1.2"/><path d="M241 175h18m-9-9v18" stroke-width="1.5"/>`;
@@ -362,15 +363,30 @@ $("visualize").addEventListener("click",()=>{
 function tick(){const d=new Date();$("clockTime").textContent=d.toLocaleTimeString([],{hour12:false});$("clockDate").textContent=d.toLocaleDateString([],{weekday:"short",month:"short",day:"2-digit"}).toUpperCase()}
 tick();setInterval(tick,1000);
 
-$("load").addEventListener("click",async()=>{
- if(loading||engine)return;loading=true;$("load").disabled=true;status("Initializing");setState("initializing");$("progressWrap").style.display="block";
- notice("Connecting to WebLLM. Keep this page open and your device awake.");log("Local intelligence engine initialization requested.");
+async function cloudCreate(opts){
+ const instructions=opts.messages.filter(m=>m.role==="system").map(m=>m.content).join("\n");
+ const messages=opts.messages.filter(m=>m.role==="user"||m.role==="assistant").map(m=>({...m}));
+ if(instructions && messages.length){const i=messages.length-1;messages[i].content="Task instructions:\n"+instructions+"\n\nRequest:\n"+messages[i].content;}
+ const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),90000);
  try{
-  const {CreateMLCEngine}=await import("https://esm.run/@mlc-ai/web-llm");
-  const choice=$("brainChoice").value; $("brainChoice").disabled=true; engine=await CreateMLCEngine(MODELS[choice],{initProgressCallback:p=>{const pct=Math.round((p.progress||0)*100);$("progress").style.width=pct+"%";notice(p.text||("Loading local model: "+pct+"%"))}});
-  status("Brain online",true);$("engineLabel").textContent=(choice==="advanced"?"LLAMA 1B":"QWEN 0.5B")+" · ON DEVICE"; $("modelReadout").textContent=choice==="advanced"?"LLAMA 1B":"QWEN 0.5B";notice("Intelligence core online. Your prompts are processed on this device.");log("Local intelligence initialized.");$("load").textContent="BRAIN ONLINE";setState("systems online");
- }catch(e){engine=null;$("brainChoice").disabled=false;status("Load failed");setState("initialization failed");$("load").disabled=false;notice("The local model could not start: "+(e?.message||String(e))+". WebGPU support or available memory may be the issue.");log("AI initialization failed.");}
- finally{loading=false;$("progressWrap").style.display="none"}
+ const res=await fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+accessToken},body:JSON.stringify({mode:$("brainChoice").value==="light"?"efficient":"advanced",messages}),signal:controller.signal});
+ const data=await res.json();if(!res.ok)throw new Error(data.error||"HTTP "+res.status);
+ if(typeof data.reply!=="string"||!data.reply.trim())throw new Error("Empty cloud response");
+ totalTokens+=Number(data.usage?.total_tokens)||0;
+ $("modelReadout").textContent=data.model?.includes("20b")?"GPT-OSS 20B":"GPT-OSS 120B";
+ notice("Cloud online · Session tokens: "+totalTokens.toLocaleString());
+ if(opts.stream)return (async function*(){yield {choices:[{delta:{content:data.reply}}]};})();
+ return {choices:[{message:{content:data.reply}}]};
+ }finally{clearTimeout(timer)}
+}
+$("load").addEventListener("click",async()=>{
+ if(loading||promptPending)return;
+ if(engine){engine=null;accessToken="";$("accessToken").hidden=false;$("load").textContent="CONNECT BRAIN";status("Disconnected");notice("Cloud disconnected.");return;}
+ accessToken=$("accessToken").value.trim();if(!accessToken){notice("Enter your private JARVIS access token first.");return;}
+ loading=true;$("load").disabled=true;status("Connecting");setState("initializing");
+ try{await cloudCreate({messages:[{role:"user",content:"Reply with ONLINE only."}]});engine={chat:{completions:{create:cloudCreate}}};status("Brain online",true);$("engineLabel").textContent="GROQ CLOUD";$("accessToken").value="";$("accessToken").hidden=true;$("load").textContent="DISCONNECT";setState("systems online");log("Authenticated cloud intelligence connected.");}
+ catch(e){engine=null;accessToken="";status("Connection failed");notice("Connection failed: "+e.message);setState("standby");}
+ finally{loading=false;$("load").disabled=false;}
 });
 
 /* Hologram Lab turbo geometry, adapted into a self-contained perspective renderer. */
@@ -667,7 +683,7 @@ async function askDirector(system,text,max_tokens,schema){
  }
  const raw=result.choices?.[0]?.message?.content||"";
  const parsed=parseObject(raw);
- if(parsed||!schema)return parsed; return null;
+ if(parsed||!schema)return parsed;
  // A long generation may stop before closing the array. Keep only complete, valid part objects.
  const partsMarker=/"parts"\s*:\s*\[/.exec(raw);
  if(!partsMarker)return null;
@@ -732,7 +748,7 @@ function cleanScene(data,fallbackTitle){
  return parts.length?{title:displayName(data.title,fallbackTitle||"Custom hologram"),parts}:null;
 }
 async function buildScene(text,edit){
- if(!engine)return "Tap Initialize AI to create a new hologram. The 3D Turbo demo does not need a model download.";
+ if(!engine)return "Tap Connect Brain to create a new hologram. The 3D Turbo demo does not need a model download.";
  const old=edit?generatedScene:null;
  const request=old?"EDIT this scene. Existing scene: "+JSON.stringify(old)+"\nRequested change: "+text.slice(0,550):"CREATE a new hologram for this request: "+text.slice(0,550);
  $("holo3dHelp").textContent="JARVIS is planning the geometry…";
@@ -744,7 +760,7 @@ async function buildScene(text,edit){
   const next=cleanScene(plan,old?.title);
   if(!next || (old && next.parts.length < old.parts.length && !/remove|delete|replace|simplify/i.test(text))){
    if(old)syncLab("Kept the current hologram; the requested edit did not return a valid plan.");
-   return "The local model didn’t produce a usable 3D plan. Try a simpler object or name two or three parts you want included.";
+   return "The cloud model didn’t produce a usable 3D plan. Try a simpler object or name two or three parts you want included.";
   }
   const p=getProjection();generatedScene=next;
   p.primitives(next.parts);
@@ -756,7 +772,7 @@ async function buildScene(text,edit){
  }catch(e){
   if(old)syncLab("Kept the current hologram because the edit did not finish.");
   throw e;
- }finally{notice("Local brain online. Model prompts and scene planning run in this browser.");}
+ }finally{notice("Cloud brain connected. Geometry renders on this device.");}
 }
 function pickGeneratedPart(index){
  if(labState.type!=="generic"||!generatedScene?.parts[index])return;
@@ -820,15 +836,15 @@ async function send(){
    }
   }
   if(!labState.type)visualize(text);
-  if(!engine){add("assistant","Initialize AI to chat, or tap 3D TURBO to try the hologram without downloading a model.");return;}
+  if(!engine){add("assistant","Connect Brain to chat, or tap 3D TURBO to try the hologram without connecting to the cloud.");return;}
  const conversation=history.slice(-12).filter(m=>m.role==="user"||m.role==="assistant").map(m=>({role:m.role,content:m.content}));
  while(conversation.length&&conversation[0].role==="assistant")conversation.shift();
- const messages=[{role:"system",content:"You are JARVIS, a composed, resourceful technical assistant. Answer the actual question first. Use relevant conversation context, distinguish facts from assumptions, explain mechanisms causally, and never invent measurements. Address the user as sir occasionally, not in every sentence. Be concise but expand when requested. You run locally in a browser and cannot control the phone, inspect files, or browse the internet. The page handles 3D actions separately. Never claim you changed the display from an ordinary chat reply. Explain technology in clear steps."+ (labState.type==="turbo"?" The user is looking at a simplified 3D turbocharger. Cyan is the compressor and amber is the turbine. Current view: "+(labState.explode?"exploded":"assembled")+", focus "+(labState.focus||"none")+", airflow "+(labState.flow||"off")+".":"")},...conversation];
+ const messages=[{role:"system",content:"You are JARVIS, a composed, resourceful technical assistant. Answer the actual question first. Use relevant conversation context, distinguish facts from assumptions, explain mechanisms causally, and never invent measurements. Address the user as sir occasionally, not in every sentence. Be concise but expand when requested. You use a cloud language model and cannot control the phone, inspect files, or browse the internet. The page handles 3D actions separately. Never claim you changed the display from an ordinary chat reply. Explain technology in clear steps."+ (labState.type==="turbo"?" The user is looking at a simplified 3D turbocharger. Cyan is the compressor and amber is the turbine. Current view: "+(labState.explode?"exploded":"assembled")+", focus "+(labState.focus||"none")+", airflow "+(labState.flow||"off")+".":"")},...conversation];
  const answerEl=add("assistant","",false);let answer="";setState("thinking");log("Analyzing request and rendering subject interface.");
  try{
   const stream=await engine.chat.completions.create({messages,temperature:.35,max_tokens:650,stream:true});
   for await(const chunk of stream){answer+=chunk.choices?.[0]?.delta?.content||"";answerEl.textContent=answer;$("chat").scrollTop=$("chat").scrollHeight}
-  if(!answer)answer="I wasn't able to generate a response. Please try again.";
+  if(!answer)answer="I wasn't able to generate a response. Please try again.";answerEl.textContent=answer;
   history.push({role:"assistant",content:answer});save();if(!labState.type)visualize(text+" "+answer);
   log("Response generated. Holographic subject synchronized.");
   if(voiceEnabled)speak(answer);else setState("systems online");
