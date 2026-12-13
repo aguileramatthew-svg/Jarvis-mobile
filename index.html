@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#030914">
-<title>J.A.R.V.I.S. | v0.8 | Neural Holographic Interface</title>
+<title>J.A.R.V.I.S. | v0.9 | Neural Holographic Interface</title>
 <style>
 :root{
   color-scheme:dark;--bg:#030914;--panel:#071625;--panel2:#0a2031;
@@ -139,6 +139,8 @@ header{height:76px;display:flex;align-items:center;gap:14px;border-bottom:1px so
 
 
 html,body{max-width:100%;overflow-x:hidden}.dashboard,.center,.panel,.app{min-width:0}.dashboard>*{min-width:0}button{max-width:100%;white-space:normal;overflow-wrap:anywhere}input,textarea,select{min-width:0;max-width:100%}.stage-mode{max-width:45%;overflow-wrap:anywhere}.chat,.message{overflow-wrap:anywhere}@media(max-width:700px){.app{padding-left:10px;padding-right:10px}.dashboard{grid-template-columns:minmax(0,1fr)}.header-right{gap:5px}.stage-label,.stage-mode{letter-spacing:.5px}.stage-foot{letter-spacing:.4px}}
+
+@media(max-width:900px){.app{width:100%;max-width:100vw;padding:0 10px}.dashboard{display:flex;flex-direction:column;width:100%}.center,.chat-panel,.holo-stage{width:100%;min-width:0;max-width:100%}.side{display:none}header{height:auto;min-height:65px;flex-wrap:wrap;gap:8px}.header-right{margin-left:auto;max-width:100%}.clock{display:none}.brand h1{font-size:15px;letter-spacing:3px}.brand small{letter-spacing:1px}.chat-heading{gap:8px;flex-wrap:wrap}.holo-caption strong{display:block;padding:0 12px;letter-spacing:1px;overflow-wrap:anywhere}.stage-label,.stage-mode{max-width:48%;overflow-wrap:anywhere}.holo-stage{min-height:340px}.composer,.input-row,.controls,.toolbar{min-width:0;max-width:100%;flex-wrap:wrap}#input{width:100%;flex:1 1 150px}#chat{padding:10px}.msg{max-width:100%}footer{white-space:normal;overflow-wrap:anywhere}}
 </style>
 </head>
 <body>
@@ -601,7 +603,33 @@ const actions={
  reset:"Reset the projection and camera.",close:"Returned to the 2D display.",
  zoomIn:"Zoomed in.",zoomOut:"Zoomed out.",
 };
+let webglProjection=null;
+async function getWebGL(){
+ if(webglProjection)return webglProjection;
+ const T=await import('https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js');
+ const canvas=document.createElement('canvas');canvas.id='meshCanvas';canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:none';$('holo3dCanvas').after(canvas);
+ const r=new T.WebGLRenderer({canvas,alpha:true,antialias:true});r.setPixelRatio(Math.min(devicePixelRatio,1.5));
+ const scene=new T.Scene(), camera=new T.PerspectiveCamera(38,1,.01,100), root=new T.Group();scene.add(root);scene.add(new T.HemisphereLight(0xc5efff,0x15283b,2));
+ for(const [x,y,z,c] of [[4,6,5,0xffffff],[-4,2,-3,0x36cfff]]){const l=new T.DirectionalLight(c,2.5);l.position.set(x,y,z);scene.add(l)}
+ let yaw=.65,pitch=.38,dist=8,solid=true,visible=false,frame=0,objects=[],center=new T.Vector3(),radius=2;const pointers=new Map();
+ const colors={cyan:0x42dfff,amber:0xffb650,white:0xd8e6ef,green:0x65edac,red:0xff6478,purple:0xb09aff,blue:0x568aff};
+ function geometry(p){let g;const n=p.teeth||24;
+ if(['gear','ringgear','vane','rotor','tube','flange','profile'].includes(p.shape)){
+ const shape=new T.Shape(),hole=new T.Path();let count=p.shape==='gear'?n*4:p.shape==='vane'?32:p.shape==='rotor'?60:64;
+ const pts=p.shape==='profile'&&p.profile?.length>=3?p.profile:Array.from({length:count},(_,i)=>{const a=i/count*Math.PI*2;let rad=.5;if(p.shape==='gear')rad=i%4===0||i%4===3?.41:.5;if(p.shape==='vane')rad=i%8<3?.5:.23;if(p.shape==='rotor')rad=.38+.12*Math.cos(a*5);return [rad*Math.cos(a),rad*Math.sin(a)]});
+ pts.forEach(([x,y],i)=>i?shape.lineTo(x,y):shape.moveTo(x,y));shape.closePath();
+ if(['ringgear','tube','flange','gear'].includes(p.shape)){const k=p.shape==='ringgear'?n*4:64;for(let i=0;i<k;i++){const a=-i/k*Math.PI*2,rad=p.shape==='ringgear'?(i%4===0||i%4===3?.40:.34):p.shape==='gear'?.13:.38;const x=rad*Math.cos(a),y=rad*Math.sin(a);i?hole.lineTo(x,y):hole.moveTo(x,y)}hole.closePath();shape.holes.push(hole)}
+ g=new T.ExtrudeGeometry(shape,{depth:1,bevelEnabled:false,curveSegments:12});g.translate(0,0,-.5);g.rotateX(-Math.PI/2);
+ }else if(p.shape==='lathe'&&p.profile?.length>=2){g=new T.LatheGeometry(p.profile.map(([x,y])=>new T.Vector2(Math.max(0,x),y)),48)}else if(p.shape==='sphere'||p.shape==='dome')g=new T.SphereGeometry(.5,32,20,0,Math.PI*2,0,p.shape==='dome'?Math.PI/2:Math.PI);else if(p.shape==='torus')g=new T.TorusGeometry(.37,.13,12,48).rotateX(Math.PI/2);else if(p.shape==='cylinder'||p.shape==='cone'||p.shape==='pyramid')g=new T.CylinderGeometry(p.shape==='cylinder'?.5:0,.5,1,p.shape==='pyramid'?4:40);else g=new T.BoxGeometry(1,1,1);
+ g.computeBoundingBox();const size=g.boundingBox.getSize(new T.Vector3());g.center();g.scale(p.w/Math.max(.001,size.x),p.h/Math.max(.001,size.y),p.d/Math.max(.001,size.z));return g;}
+ function primitives(parts){for(const o of objects){root.remove(o.group);o.mesh.geometry.dispose();o.mesh.material.dispose();o.edge.geometry.dispose();o.edge.material.dispose()}objects=[];for(const p of parts){const group=new T.Group(),g=geometry(p),color=colors[p.color]||colors.cyan;const mesh=new T.Mesh(g,new T.MeshStandardMaterial({color,metalness:.45,roughness:.35,transparent:p.opacity<1,opacity:p.opacity,side:T.DoubleSide}));const edge=new T.LineSegments(new T.EdgesGeometry(g,25),new T.LineBasicMaterial({color,transparent:true,opacity:.65}));group.add(mesh,edge);group.position.set(p.x,p.y,p.z);if(p.turn!=='none')group.rotation[p.turn]=Math.PI/2;root.add(group);objects.push({group,mesh,edge,p})}const b=new T.Box3().setFromObject(root);b.getCenter(center);radius=Math.max(.5,b.getSize(new T.Vector3()).length()/2);dist=radius*3.5;update()}
+ function draw(){frame=0;if(!visible||document.hidden)return;const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;r.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();camera.position.set(center.x+dist*Math.sin(yaw)*Math.cos(pitch),center.y+dist*Math.sin(pitch),center.z+dist*Math.cos(yaw)*Math.cos(pitch));camera.lookAt(center);const focus=labState.partFocus;objects.forEach((o,i)=>{o.group.visible=focus==null||focus===i;o.mesh.visible=solid;o.edge.visible=true;if(o.p.spin!=='none')o.mesh.rotation[o.p.spin]=o.edge.rotation[o.p.spin]=performance.now()*.001*o.p.speed});r.render(scene,camera);if(objects.some(o=>o.p.spin!=='none'))update()}
+ function update(){if(visible&&!frame)frame=requestAnimationFrame(draw)}function magnify(f){dist=Math.max(radius*.6,Math.min(radius*12,dist/f));update()}
+ canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY])};canvas.onpointermove=e=>{const old=pointers.get(e.pointerId);if(!old)return;const a=[e.clientX,e.clientY];if(pointers.size===1){yaw-=(a[0]-old[0])*.01;pitch=Math.max(-1.4,Math.min(1.4,pitch+(a[1]-old[1])*.01))}else{const b=[...pointers].find(([id])=>id!==e.pointerId)?.[1];if(b)magnify(Math.hypot(a[0]-b[0],a[1]-b[1])/Math.max(1,Math.hypot(old[0]-b[0],old[1]-b[1])))}pointers.set(e.pointerId,a);update()};for(const e of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(e,v=>pointers.delete(v.pointerId));canvas.addEventListener('wheel',e=>{e.preventDefault();magnify(Math.exp(-e.deltaY*.001))},{passive:false});window.addEventListener('resize',update);document.addEventListener('visibilitychange',update);
+ return webglProjection={primitives,update,magnify,reset(){yaw=.65;pitch=.38;dist=radius*3.5;update()},toggleSolid(){solid=!solid;update();return solid},show(){visible=true;canvas.style.display='block';$('holo3dCanvas').style.visibility='hidden';update()},hide(){visible=false;canvas.style.display='none';$('holo3dCanvas').style.visibility='';cancelAnimationFrame(frame);frame=0}};
+}
 function getProjection(){
+ if(labState.type==='generic'&&webglProjection)return webglProjection;
  if(!projection)projection=makeProjection($("holo3dCanvas"),()=>labState);
  return projection;
 }
@@ -631,10 +659,10 @@ function syncLab(message){
 }
 function closeLab(){
  if(!labState.type)return;
- labState.type=null;projection?.hide();syncLab();
+ labState.type=null;projection?.hide();webglProjection?.hide();syncLab();
 }
 function startTurbo(){
- const p=getProjection(), fresh=labState.type!=="turbo";
+ webglProjection?.hide(); const fresh=labState.type!=="turbo";labState.type="turbo";const p=getProjection();
  if(fresh){Object.assign(labState,{type:"turbo",explode:false,focus:null,flow:null,spin:false});p.reset();}
  syncLab();p.show();
  return "Turbocharger projected. Cyan is the compressor side; amber is the turbine side. Try “separate the compressor wheel” or “show the exhaust flow.”";
@@ -703,12 +731,7 @@ async function askDirector(system,text,max_tokens,schema){
  const raw=result.choices?.[0]?.message?.content||"";
  const parsed=parseObject(raw);
  if(parsed||!schema)return parsed;
- // A long generation may stop before closing the array. Keep only complete, valid part objects.
- const partsMarker=/"parts"\s*:\s*\[/.exec(raw);
- if(!partsMarker)return null;
- const parts=(raw.slice(partsMarker.index+partsMarker[0].length).match(/\{[^{}]*\}/g)||[])
-  .map(parseObject).filter(Boolean);
- return parts.length?{title:(raw.match(/"title"\s*:\s*"([^"]+)"/)||[])[1],parts}:null;
+ return null;
 }
 async function runProjection(plan,text){
  if(plan.action==="generate"||plan.action==="edit")return buildScene(text,plan.action==="edit");
@@ -734,7 +757,7 @@ document.querySelectorAll("[data-lab]").forEach(b=>b.addEventListener("click",()
 
 /* The local model proposes data, never code. All geometry is constructed locally. */
 let generatedScene=null;
-const meshTypes=["box","cylinder","cone","sphere","torus","pyramid","tube","dome","gear","ringgear","vane","flange","rotor"];
+const meshTypes=["box","cylinder","cone","sphere","torus","pyramid","tube","dome","gear","ringgear","vane","flange","rotor","profile","lathe"];
 const meshColors=["cyan","amber","white","green","red","purple","blue"];
 const generationSchema=JSON.stringify({
  type:"object",properties:{
@@ -749,7 +772,7 @@ const generationSchema=JSON.stringify({
   },required:["name","shape","x","y","z","w","h","d","color","turn","spin"],additionalProperties:false}},
  },required:["title","parts"],additionalProperties:false,
 });
-const sceneSystem='You design 3D holograms as named physical parts. Return ONLY a JSON object with title and parts. Make the silhouette recognizable, not one generic shape. Use about 5–10 named parts, centered close to zero. Position is x=right, y=up, z=front. Size is w=width, h=height, d=depth. For cylinder, cone, tube, dome and pyramid the default axis is vertical. turn x/y/z rotates the shape 90 degrees around that axis; spin x/y/z animates it, otherwise none. For mechanical assemblies use coaxial gears, ringgear (internal teeth), vane (four-lobe rotor), rotor (five lobes), flange (annular disc), and tube (hollow housing). For N54 VANOS use a vane rotor inside a coaxial housing, not a hydraulic piston; camshaft along same axis. Keep parts physically aligned. Allowed shapes: '+meshTypes.join(', ')+'. Colors: '+meshColors.join(', ')+'. Use no Markdown. Example for a buoy: {"title":"Buoy","parts":[{"name":"float","shape":"sphere","x":0,"y":0,"z":0,"w":1.5,"h":0.9,"d":1.5,"color":"red","turn":"none","spin":"none"},{"name":"mast","shape":"cylinder","x":0,"y":0.6,"z":0,"w":0.15,"h":1.1,"d":0.15,"color":"white","turn":"none","spin":"none"},{"name":"marker","shape":"cone","x":0,"y":1.25,"z":0,"w":0.56,"h":0.5,"d":0.56,"color":"amber","turn":"none","spin":"none"}]}. For EDIT, return the full updated scene and change only what was requested. Keep unmentioned parts, dimensions, and coordinates.';
+const sceneSystem=`Return ONLY complete JSON with title, explanation (2 concise factual sentences, no capability disclaimers), and parts. This is data for a real Three.js renderer. Each part: name,shape,x,y,z,w,h,d,color,turn,spin; optional opacity (0.15–1), teeth (8–64), speed (radians/sec), profile (array of 2D [x,y] points, max 48). Shapes: ${meshTypes.join(', ')}. Colors: ${meshColors.join(', ')}. Default shaft axis Y; turn x or z rotates 90 degrees. Gear has external teeth, ringgear internal teeth, tube/flange hollow, vane four radial lobes. Profile is arbitrary closed polygon in XZ extruded along Y; lathe revolves radius/height pairs around Y. Use 5–12 aligned parts, coordinates -4 to 4, dimensions .06–6. Use transparent housing to expose internals. Plan physically coherent axes and relative sizes. For vane phasers use coaxial housing and rotor, not a piston. For edits preserve unchanged parts. Illustrative geometry, not exact CAD. No markdown.`;
 const axisNames=new Set(["none","x","y","z"]);
 const displayName=(value,fallback)=>typeof value==="string"&&value.trim()?value.replace(/[\x00-\x1f\x7f]/g," ").trim().slice(0,58):fallback;
 function cleanScene(data,fallbackTitle){
@@ -762,7 +785,7 @@ function cleanScene(data,fallbackTitle){
   if([x,y,z,w,h,d].includes(null))return [];
   return [{name:displayName(p.name,"Part "+(i+1)),shape:p.shape,x,y,z,w,h,d,
     color:meshColors.includes(p.color)?p.color:"cyan",
-    turn:axisNames.has(p.turn)?p.turn:"none",spin:axisNames.has(p.spin)?p.spin:"none"}];
+    turn:axisNames.has(p.turn)?p.turn:"none",spin:axisNames.has(p.spin)?p.spin:"none",opacity:cap(p.opacity,.15,1)??1,teeth:Math.round(cap(p.teeth,8,64)??24),speed:cap(p.speed,-5,5)??1,profile:Array.isArray(p.profile)?p.profile.slice(0,48).filter(q=>Array.isArray(q)&&q.length===2&&q.every(v=>typeof v==="number"&&Number.isFinite(v)&&Math.abs(v)<=2)):[]}];
  });
  return parts.length?{title:displayName(data.title,fallbackTitle||"Custom hologram"),parts}:null;
 }
@@ -781,13 +804,13 @@ async function buildScene(text,edit){
    if(old)syncLab("Kept the current hologram; the requested edit did not return a valid plan.");
    return "The cloud model didn’t produce a usable 3D plan. Try a simpler object or name two or three parts you want included.";
   }
-  const p=getProjection();generatedScene=next;
+  const p=await getWebGL();projection?.hide();generatedScene=next;
   p.primitives(next.parts);
   Object.assign(labState,{type:"generic",explode:false,focus:null,flow:null,spin:false,partFocus:null,animate:next.parts.some(x=>x.spin!=="none")});
   if(!old)p.reset();
   syncLab(edit?"Updated the active scene. Tap a part to isolate it.":"Generated from your request. Tap a part to isolate it, or describe a change.");
   p.show();
-  return (edit?"Updated ":"Built ")+next.title+" from "+next.parts.length+" named 3D parts. Drag to rotate or ask me to change it.";
+  return (edit?"Updated ":"Built ")+next.title+" from "+next.parts.length+" named 3D parts. Drag to rotate or ask me to change it."+(typeof plan.explanation==="string"?"\n\n"+plan.explanation.slice(0,900):"");
  }catch(e){
   if(old)syncLab("Kept the current hologram because the edit did not finish.");
   throw e;
@@ -797,7 +820,7 @@ function pickGeneratedPart(index){
  if(labState.type!=="generic"||!generatedScene?.parts[index])return;
  labState.partFocus=labState.partFocus===index?null:index;
  syncLab(labState.partFocus===null?"Showing all parts.":"Isolated "+generatedScene.parts[index].name+". Tap again to show all parts.");
- projection.update();
+ getProjection().update();
 }
 function syncGeneratedControls(generic){
  const container=$("holo3dParts"), formerlyFocused=document.activeElement?.dataset?.partIndex;
@@ -839,13 +862,6 @@ async function send(){
    try{
     const response=await runProjection(plan,text);
     if(response){
-     if(engine && /\b(how|why|explain|works?)\b/i.test(text) && ["turbo","generate"].includes(plan.action) && labState.type){
-      try{
-       const explanation=await engine.chat.completions.create({messages:[{role:"system",content:"You are JARVIS. The local renderer has already successfully displayed an illustrative model. Explain the mechanism accurately in 3 to 5 concise sentences. Do not say you cannot render it. N54 VANOS uses vane-type hydraulic phasers, not a piston-type adjuster. The projection is illustrative, not engineering CAD. Do not claim unsupported actions."},{role:"user",content:text+"\nConfirmed rendered scene: "+response}],temperature:.3,max_tokens:300,stream:false});
-       const detail=explanation.choices?.[0]?.message?.content;
-       makeLabReply(response+(detail?"\n\n"+detail:""));return;
-      }catch(e){log("Explanation unavailable; projection retained.");}
-     }
      makeLabReply(response);return;
     }
    }catch(e){
